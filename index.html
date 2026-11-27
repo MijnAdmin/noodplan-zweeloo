@@ -384,6 +384,20 @@
       </div>
     </div>
     <div class="kaart" style="max-width:560px; margin-top:16px;">
+      <h3>Samenwerken via GitHub</h3>
+      <p style="font-size:11.5px;color:var(--grijs);margin-bottom:14px;line-height:1.6;">De data wordt opgeslagen als <code>data.json</code> in jullie GitHub-repository. Zo werken twee beheerders altijd met dezelfde gegevens. Laad eerst, bewerk dan, sla daarna op.</p>
+      <div class="vg-rij">
+        <div class="vg"><label>GitHub gebruikersnaam</label><input type="text" id="gh-owner" placeholder="bijv. mijnadmin"></div>
+        <div class="vg"><label>Repository naam</label><input type="text" id="gh-repo" placeholder="bijv. noodplan-zweeloo"></div>
+        <div class="vg"><label>Personal Access Token <span style="font-weight:400;color:var(--grijs);">(blijft lokaal, nooit geüpload)</span></label><input type="password" id="gh-token" placeholder="ghp_..."></div>
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px;">
+        <button class="btn btn-p" onclick="ghLaden()">⬇ Laden van GitHub</button>
+        <button class="btn btn-s" onclick="ghOpslaan()">⬆ Opslaan naar GitHub</button>
+      </div>
+      <div id="gh-status" style="font-size:11px;color:var(--grijs);margin-top:10px;"></div>
+    </div>
+    <div class="kaart" style="max-width:560px; margin-top:16px;">
       <h3>Data</h3>
       <div style="display:flex;gap:10px;flex-wrap:wrap;">
         <button class="btn btn-s" onclick="exportJSON()">⬇ Exporteren (JSON)</button>
@@ -1361,6 +1375,11 @@ function laadInstellingen() {
   document.getElementById('inst-contact-naam').value=p.contactNaam||'';
   document.getElementById('inst-contact-email').value=p.contactEmail||'';
   document.getElementById('inst-fase').value=p.fase||'project';
+  // GitHub instellingen
+  const gh=JSON.parse(localStorage.getItem(GH_KEY)||'{}');
+  document.getElementById('gh-owner').value=gh.owner||'';
+  document.getElementById('gh-repo').value=gh.repo||'';
+  document.getElementById('gh-token').value=gh.token||'';
 }
 
 function slaInstellingenOp() {
@@ -1405,6 +1424,81 @@ function verwijderAlles() {
   if (!confirm('Zeker weten? Dit kan niet ongedaan worden gemaakt.')) return;
   localStorage.removeItem(KEY);
   D=defaultData(); herlaad(); notif('Data gewist');
+}
+
+// ════════════════════════════════
+// GITHUB SYNC
+// ════════════════════════════════
+const GH_KEY = 'noodplan_gh_settings';
+
+function ghInstellingen() {
+  const opgeslagen = JSON.parse(localStorage.getItem(GH_KEY)||'{}');
+  return {
+    owner: document.getElementById('gh-owner')?.value.trim() || opgeslagen.owner || '',
+    repo:  document.getElementById('gh-repo')?.value.trim()  || opgeslagen.repo  || '',
+    token: document.getElementById('gh-token')?.value.trim() || opgeslagen.token || '',
+  };
+}
+
+function ghSlaInstOp(inst) {
+  localStorage.setItem(GH_KEY, JSON.stringify({owner:inst.owner, repo:inst.repo, token:inst.token}));
+}
+
+function ghStatus(tekst, fout) {
+  const el = document.getElementById('gh-status');
+  if (!el) return;
+  el.textContent = tekst;
+  el.style.color = fout ? 'var(--rood)' : 'var(--grijs)';
+}
+
+async function ghLaden() {
+  const inst = ghInstellingen();
+  if (!inst.owner || !inst.repo || !inst.token) { ghStatus('Vul gebruikersnaam, repository en token in.', true); return; }
+  ghSlaInstOp(inst);
+  ghStatus('Bezig met laden…');
+  try {
+    const r = await fetch(`https://api.github.com/repos/${inst.owner}/${inst.repo}/contents/data.json`, {
+      headers: { Authorization: `token ${inst.token}`, Accept: 'application/vnd.github.v3+json' }
+    });
+    if (r.status === 404) { ghStatus('Nog geen data.json in de repo. Sla eerst op om te beginnen.', true); return; }
+    if (!r.ok) { ghStatus(`Fout ${r.status}: ${r.statusText}`, true); return; }
+    const json = await r.json();
+    const inhoud = JSON.parse(atob(json.content.replace(/\n/g,'')));
+    D = Object.assign(defaultData(), inhoud);
+    save();
+    herlaad();
+    notif('Data geladen van GitHub ✓');
+    ghStatus(`Geladen op ${new Date().toLocaleTimeString('nl-NL')}`);
+  } catch(e) { ghStatus('Verbindingsfout: ' + e.message, true); }
+}
+
+async function ghOpslaan() {
+  const inst = ghInstellingen();
+  if (!inst.owner || !inst.repo || !inst.token) { ghStatus('Vul gebruikersnaam, repository en token in.', true); return; }
+  ghSlaInstOp(inst);
+  ghStatus('Bezig met opslaan…');
+  const pad = 'data.json';
+  const inhoud = btoa(unescape(encodeURIComponent(JSON.stringify(D, null, 2))));
+  try {
+    // Haal huidige SHA op (nodig voor update)
+    const rGet = await fetch(`https://api.github.com/repos/${inst.owner}/${inst.repo}/contents/${pad}`, {
+      headers: { Authorization: `token ${inst.token}`, Accept: 'application/vnd.github.v3+json' }
+    });
+    let sha = null;
+    if (rGet.ok) { const j = await rGet.json(); sha = j.sha; }
+
+    const body = { message: `Noodplan data bijgewerkt — ${new Date().toLocaleString('nl-NL')}`, content: inhoud };
+    if (sha) body.sha = sha;
+
+    const rPut = await fetch(`https://api.github.com/repos/${inst.owner}/${inst.repo}/contents/${pad}`, {
+      method: 'PUT',
+      headers: { Authorization: `token ${inst.token}`, Accept: 'application/vnd.github.v3+json', 'Content-Type': 'application/json' },
+      body: JSON.stringify(body)
+    });
+    if (!rPut.ok) { const e = await rPut.json(); ghStatus(`Fout ${rPut.status}: ${e.message}`, true); return; }
+    notif('Opgeslagen naar GitHub ✓');
+    ghStatus(`Opgeslagen op ${new Date().toLocaleTimeString('nl-NL')}`);
+  } catch(e) { ghStatus('Verbindingsfout: ' + e.message, true); }
 }
 
 // ════════════════════════════════
