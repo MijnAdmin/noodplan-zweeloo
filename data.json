@@ -1,0 +1,259 @@
+{
+  "project": {
+    "dorp": "Zweeloo",
+    "van": "2027-01-22",
+    "tot": "2027-04-16",
+    "subsidie": "Vfonds (Samen Weerbaar)",
+    "contactNaam": "Raymond Visser",
+    "contactEmail": "noodplanzweeloo@gmail.com",
+    "fase": "project"
+  },
+  "tijdlijn": [
+    {
+      "id": "mwz4e10oew9",
+      "titel": "Voorlichtingsavond",
+      "datum": "2026-12-18",
+      "status": "gepland",
+      "omschrijving": "Eerste kennismaking. Flyer verspreiden, brandweer uitnodigen. Betaald door Dorpsbelangen."
+    },
+    {
+      "id": "mwz4e10ophf",
+      "titel": "Startbijeenkomst",
+      "datum": "2027-01-22",
+      "status": "gepland",
+      "omschrijving": "Ideeën, zorgen en mogelijkheden ophalen. Noodsituaties bespreken. De Spil, 19.30 uur."
+    },
+    {
+      "id": "mwz4e10oqhb",
+      "titel": "Tweede bijeenkomst",
+      "datum": "2027-02-01",
+      "status": "gepland",
+      "omschrijving": "Prioriteiten bepalen en noodsituaties kiezen."
+    },
+    {
+      "id": "mwz4e10oovv",
+      "titel": "Concept draaiboek gereed",
+      "datum": "2027-03-15",
+      "status": "gepland",
+      "omschrijving": "Draaiboek in losse bladen uitgewerkt, afstemmen met gemeente."
+    },
+    {
+      "id": "mwz4e10omgj",
+      "titel": "Terugkoppeling concept",
+      "datum": "2027-04-01",
+      "status": "gepland",
+      "omschrijving": "Concept laten lezen en bijstellen door dorpsgenoten."
+    },
+    {
+      "id": "mwz4e10ocrq",
+      "titel": "Oplevering draaiboek",
+      "datum": "2027-04-16",
+      "status": "gepland",
+      "omschrijving": "Uitreiking op jaarvergadering Dorpsbelangen. A5-mapje per huishouden (130), noodfluitjes."
+    }
+  ],
+  "deelprojecten": [
+    {
+      "id": "mwz4e10opex",
+      "naam": "Stroomuitval",
+      "trekker": "",
+      "status": "te-kiezen",
+      "leden": "",
+      "notities": "Dagenlang geen licht, verwarming, internet of pinnen."
+    },
+    {
+      "id": "mwz4e10o6ps",
+      "naam": "Storm en wateroverlast",
+      "trekker": "",
+      "status": "te-kiezen",
+      "leden": "",
+      "notities": "Storm, wateroverlast of overstroming."
+    },
+    {
+      "id": "mwz4e10onpv",
+      "naam": "Brand en natuurbrand",
+      "trekker": "",
+      "status": "te-kiezen",
+      "leden": "",
+      "notities": "Brand of natuurbrand rond Zweeloo."
+    },
+    {
+      "id": "mwz4e10oj4l",
+      "naam": "Communicatie & cyber",
+      "trekker": "",
+      "status": "te-kiezen",
+      "leden": "",
+      "notities": "Geen internet of telefoon, cyberaanval."
+    },
+    {
+      "id": "mwz4e10opub",
+      "naam": "Grote crisis",
+      "trekker": "",
+      "status": "te-kiezen",
+      "leden": "",
+      "notities": "Evacuatie, vervoer, oorlogsdreiging."
+    },
+    {
+      "id": "mwz4e10o62v",
+      "naam": "Mijn eigen noodplan",
+      "trekker": "",
+      "status": "te-kiezen",
+      "leden": "",
+      "notities": "Wat heb ik thuis nodig de eerste 72 uur?"
+    }
+  ],
+  "deelnemers": [],
+  "taken": [
+    {
+      "id": "mwz4e10o4cq",
+      "wat": "Flyer en uitnodiging verspreiden voor 18 december",
+      "wie": "Raymond Visser",
+      "deadline": "2026-12-10",
+      "dpId": "",
+      "notities": "",
+      "gedaan": false,
+      "gedaanOp": null
+    },
+    {
+      "id": "mwz4e10ozps",
+      "wat": "Brandweer uitnodigen voor voorlichtingsavond",
+      "wie": "Raymond Visser",
+      "deadline": "2026-12-05",
+      "dpId": "",
+      "notities": "",
+      "gedaan": false,
+      "gedaanOp": null
+    },
+    {
+      "id": "mwz4e10o3ax",
+      "wat": "Zaal De Spil reserveren voor 22 januari",
+      "wie": "Nathalie",
+      "deadline": "2026-12-15",
+      "dpId": "",
+      "notities": "",
+      "gedaan": true,
+      "gedaanOp": "2026-11-27"
+    },
+    {
+      "id": "mwz4e10oixk",
+      "wat": "Gespreksleider regelen voor startbijeenkomst",
+      "wie": "",
+      "deadline": "2027-01-10",
+      "dpId": "",
+      "notities": "Budget: 2 × €125",
+      "gedaan": false,
+      "gedaanOp": null
+    },
+    {
+      "id": "mwz4e10om7c",
+      "wat": "Offertes opvragen voor draaiboek drukwerk (160 ex. A5)",
+      "wie": "Raymond",
+      "deadline": "2027-02-01",
+      "dpId": "",
+      "notities": "Raming: €1.000",
+      "gedaan": false,
+      "gedaanOp": null
+    },
+    {
+      "id": "mwz4e10o4to",
+      "wat": "Noodfluitjes bestellen (260 stuks, Prolech)",
+      "wie": "",
+      "deadline": "2027-03-01",
+      "dpId": "",
+      "notities": "Ca. €2,49/stuk incl. btw",
+      "gedaan": false,
+      "gedaanOp": null
+    },
+    {
+      "id": "mwz4e10oa1d",
+      "wat": "Vfonds subsidieaanvraag indienen",
+      "wie": "Raymond Visser",
+      "deadline": "2026-11-27",
+      "dpId": "",
+      "notities": "Uiterlijk 8 weken voor start",
+      "gedaan": true,
+      "gedaanOp": "2026-11-27"
+    }
+  ],
+  "vergaderingen": [],
+  "communicatie": [],
+  "begroting": [
+    {
+      "id": "mwz4e10ompo",
+      "post": "Draaiboeken (A5, losbladig)",
+      "toelichting": "160 exemplaren: 130 huishoudens, ca. 20 bedrijven en 10 reserve",
+      "bedrag": 1000
+    },
+    {
+      "id": "mwz4e10ordv",
+      "post": "Zaalhuur grote bijeenkomsten",
+      "toelichting": "3 avonden in De Spil × €100",
+      "bedrag": 300
+    },
+    {
+      "id": "mwz4e10ofze",
+      "post": "Zaalhuur werkgroep",
+      "toelichting": "5 avonden × €40",
+      "bedrag": 200
+    },
+    {
+      "id": "mwz4e10of4o",
+      "post": "Koffie, thee en iets lekkers",
+      "toelichting": "3 grote avonden × €60 en 5 werkgroepavonden × €15",
+      "bedrag": 250
+    },
+    {
+      "id": "mwz4e10ochk",
+      "post": "Communicatie",
+      "toelichting": "Flyers voor 130 huishoudens (3 rondes), uitnodigingen en posters",
+      "bedrag": 100
+    },
+    {
+      "id": "mwz4e10owge",
+      "post": "Begeleiding bijeenkomsten",
+      "toelichting": "Gespreksleider 22 jan en 2e bijeenkomst, 2 × €125",
+      "bedrag": 250
+    },
+    {
+      "id": "mwz4e10ofp1",
+      "post": "Vrijwilligersvergoedingen",
+      "toelichting": "3 werkgroepleden + schrijver draaiboek, ca. €100 p.p.",
+      "bedrag": 300
+    },
+    {
+      "id": "mwz4e10oeka",
+      "post": "Training of oefening",
+      "toelichting": "EHBO-workshop of oefening bij stroomuitval",
+      "bedrag": 500
+    },
+    {
+      "id": "mwz4e10o63w",
+      "post": "Noodfluitjes",
+      "toelichting": "2 per huishouden × 130 huishoudens = 260 fluitjes (Prolech ca. €2,49/stuk)",
+      "bedrag": 650
+    },
+    {
+      "id": "mwz4e10oyht",
+      "post": "Onvoorzien",
+      "toelichting": "Ca. 10%",
+      "bedrag": 300
+    }
+  ],
+  "uitgaven": [],
+  "inkomsten": [
+    {
+      "id": "mwz4e10ogg3",
+      "datum": "2027-01-22",
+      "bron": "Vfonds (Samen Weerbaar)",
+      "bedrag": 3720,
+      "omschrijving": "Subsidie aangevraagd"
+    },
+    {
+      "id": "mwz4e10oebe",
+      "datum": "2026-12-18",
+      "bron": "Dorpsbelangen Zweeloo",
+      "bedrag": 130,
+      "omschrijving": "Zaal 18 december (€100) + flyer (€30)"
+    }
+  ]
+}
