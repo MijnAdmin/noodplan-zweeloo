@@ -1,0 +1,1492 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Noodplan — Projectbeheer</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,300;0,500;0,700;1,300;1,500&family=DM+Mono:wght@300;400;500&display=swap');
+
+  :root {
+    --blauw: #1a3a5c;
+    --blauw-mid: #2d6a9f;
+    --blauw-licht: #5b9bd5;
+    --blauw-zacht: #d4e8f7;
+    --beige: #f5f2ed;
+    --beige-dark: #e2ddd5;
+    --rood: #8b2e0f;
+    --rood-licht: #f5e8e2;
+    --groen: #2d6133;
+    --groen-licht: #d4edda;
+    --goud: #b8860b;
+    --goud-licht: #f5edd0;
+    --tekst: #1a1a12;
+    --grijs: #6b6b5a;
+    --wit: #fafaf7;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--beige); color: var(--tekst); font-family: 'DM Mono', monospace; font-size: 13px; min-height: 100vh; }
+
+  header { background: var(--blauw); color: var(--wit); padding: 18px 32px 14px; display: flex; align-items: baseline; gap: 16px; position: sticky; top: 0; z-index: 100; box-shadow: 0 2px 12px rgba(26,58,92,0.3); flex-wrap: wrap; }
+  header h1 { font-family: 'Fraunces', serif; font-size: 20px; font-weight: 500; letter-spacing: -0.3px; white-space: nowrap; }
+  header h1 em { font-style: italic; color: var(--blauw-zacht); }
+  .dorp-tag { font-size: 11px; background: var(--blauw-mid); color: var(--blauw-zacht); padding: 3px 10px; border-radius: 20px; letter-spacing: 0.5px; white-space: nowrap; }
+  header nav { margin-left: auto; display: flex; gap: 3px; flex-wrap: wrap; }
+  header nav button { background: transparent; border: 1px solid rgba(255,255,255,0.2); color: rgba(255,255,255,0.75); padding: 5px 11px; border-radius: 6px; cursor: pointer; font-family: 'DM Mono', monospace; font-size: 11px; transition: all 0.15s; white-space: nowrap; }
+  header nav button:hover, header nav button.actief { background: var(--blauw-mid); border-color: var(--blauw-licht); color: #fff; }
+
+  .container { max-width: 1100px; margin: 0 auto; padding: 24px 20px 80px; }
+  .tab-content { display: none; }
+  .tab-content.actief { display: block; }
+
+  /* SECTIE */
+  .sectie-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px; flex-wrap: wrap; gap: 10px; }
+  .sectie-titel { font-family: 'Fraunces', serif; font-size: 22px; font-weight: 500; color: var(--blauw); }
+  .sectie-sub { font-size: 11px; color: var(--grijs); margin-top: 2px; }
+
+  /* TABEL */
+  .tabel-wrap { overflow-x: auto; border-radius: 10px; border: 1px solid var(--beige-dark); }
+  table { width: 100%; border-collapse: collapse; background: var(--wit); }
+  thead { background: var(--blauw); color: #fff; }
+  th { padding: 10px 14px; font-weight: 500; font-size: 11px; letter-spacing: 0.4px; text-align: left; }
+  td { padding: 10px 14px; border-bottom: 1px solid var(--beige-dark); font-size: 12px; vertical-align: top; }
+  tr:last-child td { border-bottom: none; }
+  tr:hover td { background: #f8f6f2; }
+  .leeg { color: var(--grijs); font-style: italic; padding: 20px; text-align: center; }
+
+  /* KNOPPEN */
+  .btn { display: inline-flex; align-items: center; gap: 5px; padding: 8px 16px; border-radius: 8px; border: none; cursor: pointer; font-family: 'DM Mono', monospace; font-size: 12px; font-weight: 500; transition: all 0.15s; }
+  .btn-p { background: var(--blauw); color: #fff; }
+  .btn-p:hover { background: var(--blauw-mid); }
+  .btn-s { background: var(--wit); color: var(--tekst); border: 1px solid var(--beige-dark); }
+  .btn-s:hover { border-color: var(--blauw-licht); }
+  .btn-g { background: var(--rood-licht); color: var(--rood); border: 1px solid #e8c8be; }
+  .btn-k { padding: 5px 10px; font-size: 11px; }
+  .btn-print { background: var(--blauw-zacht); color: var(--blauw); border: 1px solid #b8d8f0; }
+
+  /* BADGES */
+  .badge { display: inline-block; padding: 2px 8px; border-radius: 12px; font-size: 10px; text-transform: uppercase; letter-spacing: 0.4px; white-space: nowrap; }
+  .badge-gepland { background: var(--goud-licht); color: var(--goud); }
+  .badge-actief { background: var(--blauw-zacht); color: var(--blauw-mid); }
+  .badge-afgerond { background: var(--groen-licht); color: var(--groen); }
+  .badge-vervallen { background: #eee; color: #999; }
+  .badge-verzonden { background: var(--groen-licht); color: var(--groen); }
+  .badge-te-kiezen { background: var(--goud-licht); color: var(--goud); }
+
+  /* VELDEN */
+  .vg { display: flex; flex-direction: column; gap: 4px; }
+  .vg label { font-size: 10px; text-transform: uppercase; letter-spacing: 0.5px; color: var(--grijs); font-weight: 500; }
+  .vg input, .vg select, .vg textarea { background: var(--wit); border: 1px solid var(--beige-dark); border-radius: 8px; padding: 9px 12px; font-family: 'DM Mono', monospace; font-size: 12.5px; color: var(--tekst); width: 100%; }
+  .vg input:focus, .vg select:focus, .vg textarea:focus { outline: none; border-color: var(--blauw-licht); }
+  .vrij { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+
+  /* KAARTEN */
+  .kaart { background: var(--wit); border: 1px solid var(--beige-dark); border-radius: 12px; padding: 20px 24px; margin-bottom: 16px; }
+  .kaart h3 { font-family: 'Fraunces', serif; font-size: 15px; color: var(--blauw); margin-bottom: 14px; font-weight: 500; }
+  .kaart-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; }
+
+  /* MODALS */
+  .modal-overlay { display: none; position: fixed; inset: 0; background: rgba(20,36,56,0.5); z-index: 200; align-items: center; justify-content: center; }
+  .modal-overlay.open { display: flex; }
+  .modal { background: var(--wit); border-radius: 14px; padding: 28px; width: 540px; max-width: calc(100vw - 32px); max-height: 90vh; overflow-y: auto; box-shadow: 0 20px 60px rgba(0,0,0,0.2); }
+  .modal h2 { font-family: 'Fraunces', serif; font-size: 19px; color: var(--blauw); margin-bottom: 20px; }
+  .m-act { display: flex; justify-content: flex-end; gap: 8px; margin-top: 20px; }
+  .vg-rij { display: flex; flex-direction: column; gap: 12px; }
+
+  /* NOTIF */
+  .notif { position: fixed; bottom: 24px; right: 24px; background: var(--blauw); color: #fff; padding: 12px 20px; border-radius: 8px; font-size: 12px; z-index: 300; opacity: 0; transform: translateY(10px); transition: all 0.25s; pointer-events: none; }
+  .notif.show { opacity: 1; transform: translateY(0); }
+
+  /* TAAK AFVINK */
+  .taak-rij { display: flex; align-items: flex-start; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--beige-dark); }
+  .taak-rij:last-child { border-bottom: none; }
+  .taak-check { width: 18px; height: 18px; min-width: 18px; border: 2px solid var(--beige-dark); border-radius: 4px; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: all 0.15s; margin-top: 2px; }
+  .taak-check.gedaan { background: var(--groen); border-color: var(--groen); color: #fff; }
+  .taak-inhoud { flex: 1; }
+  .taak-wat { font-weight: 500; font-size: 12.5px; }
+  .taak-meta { font-size: 11px; color: var(--grijs); margin-top: 2px; }
+  .taak-rij.gedaan .taak-wat { text-decoration: line-through; color: var(--grijs); }
+
+  /* TIJDLIJN */
+  .tijdlijn { position: relative; padding-left: 32px; }
+  .tijdlijn::before { content: ''; position: absolute; left: 10px; top: 8px; bottom: 8px; width: 2px; background: var(--beige-dark); }
+  .tl-item { position: relative; margin-bottom: 20px; }
+  .tl-dot { position: absolute; left: -27px; top: 4px; width: 14px; height: 14px; border-radius: 50%; border: 2px solid var(--blauw); background: var(--wit); }
+  .tl-dot.afgerond { background: var(--groen); border-color: var(--groen); }
+  .tl-dot.gepland { background: var(--wit); border-color: var(--blauw-licht); }
+  .tl-datum { font-size: 10.5px; color: var(--grijs); margin-bottom: 2px; }
+  .tl-titel { font-weight: 500; font-size: 13px; }
+  .tl-omsch { font-size: 11.5px; color: var(--grijs); margin-top: 3px; }
+
+  /* FINANCIËN */
+  .fin-tabel td.bedrag { text-align: right; font-family: 'Fraunces', serif; font-size: 13px; }
+  .fin-tabel tfoot td { font-weight: 600; border-top: 2px solid var(--beige-dark); background: var(--beige); }
+  .fin-saldo { font-family: 'Fraunces', serif; font-size: 28px; font-weight: 300; }
+  .fin-saldo.pos { color: var(--groen); }
+  .fin-saldo.neg { color: var(--rood); }
+
+  /* OVERZICHT KAARTEN BOVEN */
+  .ov-banner { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 14px; margin-bottom: 24px; }
+  .ov-item { background: var(--blauw); color: var(--wit); border-radius: 10px; padding: 16px 20px; }
+  .ov-label { font-size: 10px; letter-spacing: 0.8px; text-transform: uppercase; color: var(--blauw-zacht); margin-bottom: 4px; }
+  .ov-getal { font-family: 'Fraunces', serif; font-size: 32px; font-weight: 300; line-height: 1; }
+  .ov-sub { font-size: 10px; color: rgba(255,255,255,0.5); margin-top: 4px; }
+
+  /* COMMUNICATIE */
+  .comm-item { background: var(--wit); border: 1px solid var(--beige-dark); border-radius: 10px; padding: 14px 18px; margin-bottom: 10px; }
+  .comm-header { display: flex; align-items: center; gap: 10px; margin-bottom: 6px; flex-wrap: wrap; }
+  .comm-inhoud { font-size: 12px; color: var(--grijs); white-space: pre-wrap; border-top: 1px solid var(--beige-dark); margin-top: 8px; padding-top: 8px; }
+  .kanaal-badge { display: inline-block; padding: 2px 8px; border-radius: 12px; font-size: 10px; font-weight: 500; }
+  .kanaal-oek { background: #e8f0fe; color: #1a56db; }
+  .kanaal-whatsapp { background: #dcfce7; color: #166534; }
+  .kanaal-email { background: var(--goud-licht); color: var(--goud); }
+  .kanaal-poster { background: #fce7f3; color: #9d174d; }
+  .kanaal-anders { background: var(--beige-dark); color: var(--grijs); }
+
+  /* VERGADERING */
+  .verg-item { background: var(--wit); border: 1px solid var(--beige-dark); border-radius: 10px; padding: 16px 20px; margin-bottom: 12px; }
+  .verg-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; flex-wrap: wrap; gap: 8px; }
+  .agenda-punt { display: flex; align-items: baseline; gap: 8px; padding: 6px 0; border-bottom: 1px solid var(--beige-dark); font-size: 12px; }
+  .agenda-punt:last-child { border-bottom: none; }
+  .agenda-nr { color: var(--blauw-mid); font-weight: 500; min-width: 20px; }
+
+  /* PRINT */
+  @media print {
+    header, .sectie-header button, .btn-print, .btn-p, .btn-s, .btn-g, .notif, .modal-overlay { display: none !important; }
+    body { background: #fff; font-size: 11pt; }
+    .container { padding: 0; max-width: 100%; }
+    .tab-content { display: none !important; }
+    .tab-content.actief { display: block !important; }
+    .tabel-wrap { border: 1px solid #ccc; }
+    .kaart { border: 1px solid #ccc; break-inside: avoid; }
+  }
+
+  @media (max-width: 700px) {
+    header { padding: 14px 16px; }
+    .container { padding: 16px 12px 60px; }
+    .vrij { grid-template-columns: 1fr; }
+    .ov-banner { grid-template-columns: 1fr 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Noodplan <em>&</em> Draaiboek</h1>
+  <div class="dorp-tag" id="dorp-tag">–</div>
+  <nav>
+    <button class="actief" onclick="toonTab('overzicht')">Overzicht</button>
+    <button onclick="toonTab('tijdlijn')">Tijdlijn</button>
+    <button onclick="toonTab('deelprojecten')">Deelprojecten</button>
+    <button onclick="toonTab('deelnemers')">Deelnemers</button>
+    <button onclick="toonTab('taken')">Taken</button>
+    <button onclick="toonTab('vergaderingen')">Vergaderingen</button>
+    <button onclick="toonTab('communicatie')">Communicatie</button>
+    <button onclick="toonTab('financien')">Financiën</button>
+    <button onclick="toonTab('instellingen')">⚙</button>
+  </nav>
+</header>
+
+<div class="container">
+
+  <!-- OVERZICHT -->
+  <div class="tab-content actief" id="tab-overzicht">
+    <div class="sectie-header">
+      <div>
+        <div class="sectie-titel" id="ov-titel">Noodplan</div>
+        <div class="sectie-sub" id="ov-sub"></div>
+      </div>
+      <button class="btn btn-print btn-k" onclick="window.print()">🖨 Afdrukken</button>
+    </div>
+    <div class="ov-banner" id="ov-banner"></div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;" id="ov-grid">
+      <div class="kaart"><h3>Eerstvolgende mijlpaal</h3><div id="ov-mijlpaal"><span style="color:var(--grijs)">–</span></div></div>
+      <div class="kaart"><h3>Openstaande taken</h3><div id="ov-taken"></div></div>
+      <div class="kaart"><h3>Deelprojecten</h3><div id="ov-deelprojecten"></div></div>
+      <div class="kaart"><h3>Budget</h3><div id="ov-budget"></div></div>
+    </div>
+  </div>
+
+  <!-- TIJDLIJN -->
+  <div class="tab-content" id="tab-tijdlijn">
+    <div class="sectie-header">
+      <div class="sectie-titel">Tijdlijn</div>
+      <div style="display:flex;gap:8px;">
+        <button class="btn btn-print btn-k" onclick="window.print()">🖨 Afdrukken</button>
+        <button class="btn btn-p" onclick="openTijdlijnModal()">+ Mijlpaal</button>
+      </div>
+    </div>
+    <div class="tijdlijn" id="tl-lijst"></div>
+  </div>
+
+  <!-- DEELPROJECTEN -->
+  <div class="tab-content" id="tab-deelprojecten">
+    <div class="sectie-header">
+      <div class="sectie-titel">Deelprojecten</div>
+      <div style="display:flex;gap:8px;">
+        <button class="btn btn-print btn-k" onclick="window.print()">🖨 Afdrukken</button>
+        <button class="btn btn-p" onclick="openDeelprojectModal()">+ Deelproject</button>
+      </div>
+    </div>
+    <div class="tabel-wrap">
+      <table>
+        <thead><tr><th>Scenario / naam</th><th>Trekker</th><th>Status</th><th>Leden</th><th>Notities</th><th></th></tr></thead>
+        <tbody id="dp-tabel"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- DEELNEMERS -->
+  <div class="tab-content" id="tab-deelnemers">
+    <div class="sectie-header">
+      <div class="sectie-titel">Deelnemers</div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <select id="dn-filter-rol" onchange="tekenDeelnemers()" style="font-family:'DM Mono',monospace;font-size:11px;padding:5px 8px;border-radius:6px;border:1px solid var(--beige-dark);">
+          <option value="">Alle rollen</option>
+          <option value="trekker">Trekker</option>
+          <option value="coordinatie">Coördinatie</option>
+          <option value="werkgroep">Werkgroep</option>
+          <option value="schrijver">Schrijver draaiboek</option>
+          <option value="geinteresseerd">Geïnteresseerde</option>
+        </select>
+        <select id="dn-filter-dp" onchange="tekenDeelnemers()" style="font-family:'DM Mono',monospace;font-size:11px;padding:5px 8px;border-radius:6px;border:1px solid var(--beige-dark);">
+          <option value="">Alle deelprojecten</option>
+        </select>
+        <button class="btn btn-print btn-k" onclick="window.print()">🖨 Afdrukken</button>
+        <button class="btn btn-p" onclick="openDeelnemerModal()">+ Deelnemer</button>
+      </div>
+    </div>
+    <div class="tabel-wrap">
+      <table>
+        <thead><tr><th>Naam</th><th>Rol</th><th>Deelproject</th><th>Telefoon</th><th>E-mail</th><th>Notities</th><th></th></tr></thead>
+        <tbody id="dn-tabel"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- TAKEN -->
+  <div class="tab-content" id="tab-taken">
+    <div class="sectie-header">
+      <div class="sectie-titel">Taken</div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <select id="taak-filter" onchange="tekenTaken()" style="font-family:'DM Mono',monospace;font-size:11px;padding:5px 8px;border-radius:6px;border:1px solid var(--beige-dark);">
+          <option value="open">Openstaand</option>
+          <option value="alle">Alle taken</option>
+          <option value="gedaan">Afgerond</option>
+        </select>
+        <button class="btn btn-print btn-k" onclick="window.print()">🖨 Afdrukken</button>
+        <button class="btn btn-p" onclick="openTaakModal()">+ Taak</button>
+      </div>
+    </div>
+    <div class="kaart" id="taak-lijst"></div>
+  </div>
+
+  <!-- VERGADERINGEN -->
+  <div class="tab-content" id="tab-vergaderingen">
+    <div class="sectie-header">
+      <div class="sectie-titel">Vergaderingen</div>
+      <div style="display:flex;gap:8px;">
+        <button class="btn btn-print btn-k" onclick="window.print()">🖨 Afdrukken</button>
+        <button class="btn btn-p" onclick="openVergaderingModal()">+ Vergadering</button>
+      </div>
+    </div>
+    <div id="verg-lijst"></div>
+  </div>
+
+  <!-- COMMUNICATIE -->
+  <div class="tab-content" id="tab-communicatie">
+    <div class="sectie-header">
+      <div class="sectie-titel">Communicatie</div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <select id="comm-filter" onchange="tekenCommunicatie()" style="font-family:'DM Mono',monospace;font-size:11px;padding:5px 8px;border-radius:6px;border:1px solid var(--beige-dark);">
+          <option value="">Alle kanalen</option>
+          <option value="oek">OEK (krantje)</option>
+          <option value="whatsapp">WhatsApp</option>
+          <option value="email">E-mail</option>
+          <option value="poster">Poster / flyer</option>
+          <option value="anders">Anders</option>
+        </select>
+        <button class="btn btn-print btn-k" onclick="window.print()">🖨 Afdrukken</button>
+        <button class="btn btn-p" onclick="openCommModal()">+ Bericht</button>
+      </div>
+    </div>
+    <div id="comm-lijst"></div>
+  </div>
+
+  <!-- FINANCIËN -->
+  <div class="tab-content" id="tab-financien">
+    <div class="sectie-header">
+      <div class="sectie-titel">Financiën</div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button class="btn btn-print btn-k" onclick="window.print()">🖨 Afdrukken</button>
+        <button class="btn btn-s btn-k" onclick="toonFinTab('begroting')">Begroting</button>
+        <button class="btn btn-s btn-k" onclick="toonFinTab('uitgaven')">Uitgaven</button>
+        <button class="btn btn-s btn-k" onclick="toonFinTab('inkomsten')">Inkomsten</button>
+        <button class="btn btn-p" id="fin-toevoeg-btn" onclick="openFinModal()">+ Post</button>
+      </div>
+    </div>
+
+    <div id="fin-overzicht" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px;margin-bottom:20px;"></div>
+
+    <div id="fin-tab-begroting">
+      <div class="tabel-wrap">
+        <table class="fin-tabel">
+          <thead><tr><th>Post</th><th>Toelichting</th><th style="text-align:right">Begroot</th><th style="text-align:right">Werkelijk</th><th style="text-align:right">Verschil</th><th></th></tr></thead>
+          <tbody id="begroting-tabel"></tbody>
+          <tfoot><tr><td colspan="2"><b>Totaal</b></td><td class="bedrag" id="beg-totaal-begroot"></td><td class="bedrag" id="beg-totaal-werkelijk"></td><td class="bedrag" id="beg-totaal-verschil"></td><td></td></tr></tfoot>
+        </table>
+      </div>
+    </div>
+
+    <div id="fin-tab-uitgaven" style="display:none;">
+      <div class="tabel-wrap">
+        <table class="fin-tabel">
+          <thead><tr><th>Datum</th><th>Omschrijving</th><th>Post</th><th>Declarant</th><th style="text-align:right">Bedrag</th><th>Betaald</th><th></th></tr></thead>
+          <tbody id="uitgaven-tabel"></tbody>
+          <tfoot><tr><td colspan="4"><b>Totaal</b></td><td class="bedrag" id="uit-totaal"></td><td></td><td></td></tr></tfoot>
+        </table>
+      </div>
+    </div>
+
+    <div id="fin-tab-inkomsten" style="display:none;">
+      <div class="tabel-wrap">
+        <table class="fin-tabel">
+          <thead><tr><th>Datum</th><th>Bron</th><th>Omschrijving</th><th style="text-align:right">Bedrag</th><th></th></tr></thead>
+          <tbody id="inkomsten-tabel"></tbody>
+          <tfoot><tr><td colspan="3"><b>Totaal</b></td><td class="bedrag" id="ink-totaal"></td><td></td></tr></tfoot>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- INSTELLINGEN -->
+  <div class="tab-content" id="tab-instellingen">
+    <div class="sectie-header"><div class="sectie-titel">Instellingen</div></div>
+    <div class="kaart" style="max-width:560px;">
+      <h3>Projectgegevens</h3>
+      <div class="vg-rij">
+        <div class="vg"><label>Naam van het dorp</label><input type="text" id="inst-dorp" placeholder="bijv. Zweeloo"></div>
+        <div class="vrij">
+          <div class="vg"><label>Startdatum project</label><input type="date" id="inst-van"></div>
+          <div class="vg"><label>Einddatum project</label><input type="date" id="inst-tot"></div>
+        </div>
+        <div class="vg"><label>Subsidieverstrekker</label><input type="text" id="inst-subsidie" placeholder="bijv. Vfonds (Samen Weerbaar)"></div>
+        <div class="vg"><label>Contactpersoon (naam)</label><input type="text" id="inst-contact-naam" placeholder="Naam"></div>
+        <div class="vg"><label>Contactpersoon (e-mail)</label><input type="text" id="inst-contact-email" placeholder="email@dorp.nl"></div>
+        <div class="vg"><label>Fase</label>
+          <select id="inst-fase">
+            <option value="project">Projectfase (draaiboek maken)</option>
+            <option value="beheer">Beheerfase (draaiboek onderhouden)</option>
+          </select>
+        </div>
+        <button class="btn btn-p" onclick="slaInstellingenOp()">Opslaan</button>
+      </div>
+    </div>
+    <div class="kaart" style="max-width:560px; margin-top:16px;">
+      <h3>Data</h3>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;">
+        <button class="btn btn-s" onclick="exportJSON()">⬇ Exporteren (JSON)</button>
+        <label class="btn btn-s" style="cursor:pointer;">⬆ Importeren (JSON) <input type="file" accept=".json" onchange="importJSON(event)" style="display:none;"></label>
+        <button class="btn btn-g btn-k" onclick="verwijderAlles()">🗑 Alles wissen</button>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- MODALS -->
+
+<!-- Tijdlijn -->
+<div class="modal-overlay" id="m-tijdlijn">
+  <div class="modal">
+    <h2 id="m-tl-titel">Mijlpaal toevoegen</h2>
+    <div class="vg-rij">
+      <div class="vg"><label>Titel</label><input type="text" id="tl-titel-inp" placeholder="bijv. Startbijeenkomst"></div>
+      <div class="vrij">
+        <div class="vg"><label>Datum</label><input type="date" id="tl-datum"></div>
+        <div class="vg"><label>Status</label>
+          <select id="tl-status">
+            <option value="gepland">Gepland</option>
+            <option value="afgerond">Afgerond</option>
+            <option value="vervallen">Vervallen</option>
+          </select>
+        </div>
+      </div>
+      <div class="vg"><label>Omschrijving</label><textarea id="tl-omsch" rows="3" placeholder="optioneel"></textarea></div>
+    </div>
+    <div class="m-act">
+      <button class="btn btn-g btn-k" id="tl-verw-btn" onclick="verwijderTijdlijn()" style="margin-right:auto;display:none;">🗑</button>
+      <button class="btn btn-s" onclick="sluitModal('m-tijdlijn')">Annuleren</button>
+      <button class="btn btn-p" onclick="slaTijdlijnOp()">Opslaan</button>
+    </div>
+  </div>
+</div>
+
+<!-- Deelproject -->
+<div class="modal-overlay" id="m-deelproject">
+  <div class="modal">
+    <h2 id="m-dp-titel">Deelproject toevoegen</h2>
+    <div class="vg-rij">
+      <div class="vg"><label>Naam / scenario</label><input type="text" id="dp-naam" placeholder="bijv. Stroomuitval"></div>
+      <div class="vg"><label>Trekker</label><input type="text" id="dp-trekker" placeholder="Naam van de trekker"></div>
+      <div class="vg"><label>Status</label>
+        <select id="dp-status">
+          <option value="te-kiezen">Te kiezen</option>
+          <option value="actief">Actief</option>
+          <option value="afgerond">Afgerond</option>
+        </select>
+      </div>
+      <div class="vg"><label>Leden (kommagescheiden)</label><input type="text" id="dp-leden" placeholder="Jan, Marie, Piet"></div>
+      <div class="vg"><label>Notities</label><textarea id="dp-notities" rows="3" placeholder="optioneel"></textarea></div>
+    </div>
+    <div class="m-act">
+      <button class="btn btn-g btn-k" id="dp-verw-btn" onclick="verwijderDeelproject()" style="margin-right:auto;display:none;">🗑</button>
+      <button class="btn btn-s" onclick="sluitModal('m-deelproject')">Annuleren</button>
+      <button class="btn btn-p" onclick="slaDeelprojectOp()">Opslaan</button>
+    </div>
+  </div>
+</div>
+
+<!-- Deelnemer -->
+<div class="modal-overlay" id="m-deelnemer">
+  <div class="modal">
+    <h2 id="m-dn-titel">Deelnemer toevoegen</h2>
+    <div class="vg-rij">
+      <div class="vg"><label>Naam</label><input type="text" id="dn-naam" placeholder="Voor- en achternaam"></div>
+      <div class="vrij">
+        <div class="vg"><label>Telefoon</label><input type="text" id="dn-tel" placeholder="06-..."></div>
+        <div class="vg"><label>E-mail</label><input type="text" id="dn-email" placeholder="naam@..."></div>
+      </div>
+      <div class="vg"><label>Rol</label>
+        <select id="dn-rol">
+          <option value="trekker">Trekker</option>
+          <option value="coordinatie">Coördinatie</option>
+          <option value="werkgroep">Werkgroep</option>
+          <option value="schrijver">Schrijver draaiboek</option>
+          <option value="geinteresseerd">Geïnteresseerde</option>
+        </select>
+      </div>
+      <div class="vg"><label>Deelproject</label><select id="dn-dp"><option value="">— geen —</option></select></div>
+      <div class="vg"><label>Notities</label><textarea id="dn-notities" rows="2" placeholder="optioneel"></textarea></div>
+    </div>
+    <div class="m-act">
+      <button class="btn btn-g btn-k" id="dn-verw-btn" onclick="verwijderDeelnemer()" style="margin-right:auto;display:none;">🗑</button>
+      <button class="btn btn-s" onclick="sluitModal('m-deelnemer')">Annuleren</button>
+      <button class="btn btn-p" onclick="slaDeelnemerOp()">Opslaan</button>
+    </div>
+  </div>
+</div>
+
+<!-- Taak -->
+<div class="modal-overlay" id="m-taak">
+  <div class="modal">
+    <h2 id="m-taak-titel">Taak toevoegen</h2>
+    <div class="vg-rij">
+      <div class="vg"><label>Wat moet er gebeuren?</label><input type="text" id="taak-wat" placeholder="bijv. Zaal De Spil reserveren"></div>
+      <div class="vrij">
+        <div class="vg"><label>Wie doet het?</label><input type="text" id="taak-wie" placeholder="Naam"></div>
+        <div class="vg"><label>Deadline</label><input type="date" id="taak-deadline"></div>
+      </div>
+      <div class="vg"><label>Deelproject</label><select id="taak-dp"><option value="">— geen —</option></select></div>
+      <div class="vg"><label>Notities</label><textarea id="taak-notities" rows="2" placeholder="optioneel"></textarea></div>
+    </div>
+    <div class="m-act">
+      <button class="btn btn-g btn-k" id="taak-verw-btn" onclick="verwijderTaak()" style="margin-right:auto;display:none;">🗑</button>
+      <button class="btn btn-s" onclick="sluitModal('m-taak')">Annuleren</button>
+      <button class="btn btn-p" onclick="slaTaakOp()">Opslaan</button>
+    </div>
+  </div>
+</div>
+
+<!-- Vergadering -->
+<div class="modal-overlay" id="m-vergadering">
+  <div class="modal" style="width:600px;">
+    <h2 id="m-verg-titel">Vergadering toevoegen</h2>
+    <div class="vg-rij">
+      <div class="vrij">
+        <div class="vg"><label>Datum</label><input type="date" id="verg-datum"></div>
+        <div class="vg"><label>Type</label>
+          <select id="verg-type">
+            <option value="groot">Grote bijeenkomst (dorp)</option>
+            <option value="coordinatie">Coördinatie overleg</option>
+            <option value="werkgroep">Werkgroep</option>
+          </select>
+        </div>
+      </div>
+      <div class="vg"><label>Locatie</label><input type="text" id="verg-locatie" placeholder="bijv. De Spil"></div>
+      <div class="vg"><label>Deelproject</label><select id="verg-dp"><option value="">— geen / algemeen —</option></select></div>
+      <div class="vg"><label>Agendapunten (één per regel)</label><textarea id="verg-agenda" rows="5" placeholder="Welkom&#10;Terugblik vorige keer&#10;Bespreking scenario's&#10;Actiepunten&#10;Rondvraag"></textarea></div>
+      <div class="vg"><label>Notulen / samenvatting</label><textarea id="verg-notulen" rows="6" placeholder="Hier komen de notulen na de vergadering..."></textarea></div>
+      <div class="vg"><label>Aanwezigen</label><input type="text" id="verg-aanwezig" placeholder="Namen, kommagescheiden"></div>
+    </div>
+    <div class="m-act">
+      <button class="btn btn-g btn-k" id="verg-verw-btn" onclick="verwijderVergadering()" style="margin-right:auto;display:none;">🗑</button>
+      <button class="btn btn-s" onclick="sluitModal('m-vergadering')">Annuleren</button>
+      <button class="btn btn-p" onclick="slaVergaderingOp()">Opslaan</button>
+    </div>
+  </div>
+</div>
+
+<!-- Communicatie -->
+<div class="modal-overlay" id="m-communicatie">
+  <div class="modal">
+    <h2 id="m-comm-titel">Bericht toevoegen</h2>
+    <div class="vg-rij">
+      <div class="vrij">
+        <div class="vg"><label>Datum</label><input type="date" id="comm-datum"></div>
+        <div class="vg"><label>Kanaal</label>
+          <select id="comm-kanaal">
+            <option value="oek">OEK (krantje)</option>
+            <option value="whatsapp">WhatsApp</option>
+            <option value="email">E-mail</option>
+            <option value="poster">Poster / flyer</option>
+            <option value="anders">Anders</option>
+          </select>
+        </div>
+      </div>
+      <div class="vg"><label>Onderwerp / titel</label><input type="text" id="comm-onderwerp" placeholder="bijv. Uitnodiging startbijeenkomst"></div>
+      <div class="vg"><label>Status</label>
+        <select id="comm-status">
+          <option value="gepland">Gepland</option>
+          <option value="verzonden">Verzonden / gepubliceerd</option>
+        </select>
+      </div>
+      <div class="vg"><label>Inhoud (tekst bewaren)</label><textarea id="comm-inhoud" rows="6" placeholder="Plak hier de tekst van het bericht..."></textarea></div>
+    </div>
+    <div class="m-act">
+      <button class="btn btn-g btn-k" id="comm-verw-btn" onclick="verwijderComm()" style="margin-right:auto;display:none;">🗑</button>
+      <button class="btn btn-s" onclick="sluitModal('m-communicatie')">Annuleren</button>
+      <button class="btn btn-p" onclick="slaCommOp()">Opslaan</button>
+    </div>
+  </div>
+</div>
+
+<!-- Financiën: begrotingspost -->
+<div class="modal-overlay" id="m-begpost">
+  <div class="modal">
+    <h2 id="m-bp-titel">Post toevoegen</h2>
+    <div class="vg-rij">
+      <div class="vg"><label>Post (naam)</label><input type="text" id="bp-post" placeholder="bijv. Zaalhuur"></div>
+      <div class="vg"><label>Toelichting</label><input type="text" id="bp-toelichting" placeholder="optioneel"></div>
+      <div class="vg"><label>Begroot bedrag (€)</label><input type="number" step="0.01" id="bp-bedrag" placeholder="0.00"></div>
+    </div>
+    <div class="m-act">
+      <button class="btn btn-g btn-k" id="bp-verw-btn" onclick="verwijderBegPost()" style="margin-right:auto;display:none;">🗑</button>
+      <button class="btn btn-s" onclick="sluitModal('m-begpost')">Annuleren</button>
+      <button class="btn btn-p" onclick="slaBegPostOp()">Opslaan</button>
+    </div>
+  </div>
+</div>
+
+<!-- Financiën: uitgave -->
+<div class="modal-overlay" id="m-uitgave">
+  <div class="modal">
+    <h2 id="m-uit-titel">Uitgave toevoegen</h2>
+    <div class="vg-rij">
+      <div class="vrij">
+        <div class="vg"><label>Datum</label><input type="date" id="uit-datum"></div>
+        <div class="vg"><label>Bedrag (€)</label><input type="number" step="0.01" id="uit-bedrag" placeholder="0.00"></div>
+      </div>
+      <div class="vg"><label>Omschrijving</label><input type="text" id="uit-omschrijving" placeholder="bijv. Zaalhuur De Spil"></div>
+      <div class="vg"><label>Post (begroting)</label><select id="uit-post"><option value="">— geen post —</option></select></div>
+      <div class="vg"><label>Declarant</label><input type="text" id="uit-declarant" placeholder="Naam"></div>
+      <div class="vg"><label>Betaald?</label>
+        <select id="uit-betaald">
+          <option value="nee">Nee</option>
+          <option value="ja">Ja</option>
+        </select>
+      </div>
+    </div>
+    <div class="m-act">
+      <button class="btn btn-g btn-k" id="uit-verw-btn" onclick="verwijderUitgave()" style="margin-right:auto;display:none;">🗑</button>
+      <button class="btn btn-s" onclick="sluitModal('m-uitgave')">Annuleren</button>
+      <button class="btn btn-p" onclick="slaUitgaveOp()">Opslaan</button>
+    </div>
+  </div>
+</div>
+
+<!-- Financiën: inkomst -->
+<div class="modal-overlay" id="m-inkomst">
+  <div class="modal">
+    <h2 id="m-ink-titel">Inkomst toevoegen</h2>
+    <div class="vg-rij">
+      <div class="vrij">
+        <div class="vg"><label>Datum</label><input type="date" id="ink-datum"></div>
+        <div class="vg"><label>Bedrag (€)</label><input type="number" step="0.01" id="ink-bedrag" placeholder="0.00"></div>
+      </div>
+      <div class="vg"><label>Bron</label><input type="text" id="ink-bron" placeholder="bijv. Vfonds"></div>
+      <div class="vg"><label>Omschrijving</label><input type="text" id="ink-omschrijving" placeholder="optioneel"></div>
+    </div>
+    <div class="m-act">
+      <button class="btn btn-g btn-k" id="ink-verw-btn" onclick="verwijderInkomst()" style="margin-right:auto;display:none;">🗑</button>
+      <button class="btn btn-s" onclick="sluitModal('m-inkomst')">Annuleren</button>
+      <button class="btn btn-p" onclick="slaInkomstOp()">Opslaan</button>
+    </div>
+  </div>
+</div>
+
+<div class="notif" id="notif"></div>
+
+<script>
+const KEY = 'noodplan_v1';
+
+function defaultData() {
+  return {
+    project: { dorp:'', van:'', tot:'', subsidie:'', contactNaam:'', contactEmail:'', fase:'project' },
+    tijdlijn: [],
+    deelprojecten: [],
+    deelnemers: [],
+    taken: [],
+    vergaderingen: [],
+    communicatie: [],
+    begroting: [],
+    uitgaven: [],
+    inkomsten: []
+  };
+}
+
+function load() { try { return Object.assign(defaultData(), JSON.parse(localStorage.getItem(KEY))||{}); } catch { return defaultData(); } }
+function save() { localStorage.setItem(KEY, JSON.stringify(D)); }
+function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2,5); }
+function eur(n) { return '€ '+(parseFloat(n)||0).toLocaleString('nl-NL',{minimumFractionDigits:2,maximumFractionDigits:2}); }
+function fmt(d) { return d ? new Date(d+'T12:00').toLocaleDateString('nl-NL',{day:'numeric',month:'short',year:'numeric'}) : '–'; }
+function esc(s) { return (s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+let D = load();
+
+function notif(t) {
+  const el=document.getElementById('notif');
+  el.textContent=t; el.classList.add('show');
+  setTimeout(()=>el.classList.remove('show'),2200);
+}
+
+// ════════════════════════════════
+// TABS
+// ════════════════════════════════
+let huidigFinTab = 'begroting';
+
+function toonTab(naam) {
+  document.querySelectorAll('.tab-content').forEach(t=>t.classList.remove('actief'));
+  document.querySelectorAll('header nav button').forEach(b=>b.classList.remove('actief'));
+  document.getElementById('tab-'+naam).classList.add('actief');
+  const idx=['overzicht','tijdlijn','deelprojecten','deelnemers','taken','vergaderingen','communicatie','financien','instellingen'].indexOf(naam);
+  document.querySelectorAll('header nav button')[idx]?.classList.add('actief');
+  if (naam==='overzicht') tekenOverzicht();
+  if (naam==='tijdlijn') tekenTijdlijn();
+  if (naam==='deelprojecten') tekenDeelprojecten();
+  if (naam==='deelnemers') { vulDpSelects(); tekenDeelnemers(); }
+  if (naam==='taken') { vulDpSelects(); tekenTaken(); }
+  if (naam==='vergaderingen') { vulDpSelects(); tekenVergaderingen(); }
+  if (naam==='communicatie') tekenCommunicatie();
+  if (naam==='financien') tekenFinancien();
+  if (naam==='instellingen') laadInstellingen();
+}
+
+function toonFinTab(t) {
+  huidigFinTab = t;
+  ['begroting','uitgaven','inkomsten'].forEach(x=>{
+    document.getElementById('fin-tab-'+x).style.display = x===t ? 'block' : 'none';
+  });
+  const labels = {begroting:'+ Post', uitgaven:'+ Uitgave', inkomsten:'+ Inkomst'};
+  document.getElementById('fin-toevoeg-btn').textContent = labels[t];
+  tekenFinancien();
+}
+
+function openFinModal() {
+  if (huidigFinTab==='begroting') openBegPostModal();
+  else if (huidigFinTab==='uitgaven') openUitgaveModal();
+  else openInkomstModal();
+}
+
+// ════════════════════════════════
+// HELPERS
+// ════════════════════════════════
+function vulDpSelects() {
+  ['dn-dp','taak-dp','verg-dp','dn-filter-dp'].forEach(id=>{
+    const el=document.getElementById(id);
+    if (!el) return;
+    const isFilter = id==='dn-filter-dp';
+    const huidig = el.value;
+    el.innerHTML = isFilter ? '<option value="">Alle deelprojecten</option>' : '<option value="">— geen —</option>';
+    D.deelprojecten.forEach(dp=>{
+      el.innerHTML += `<option value="${dp.id}">${esc(dp.naam)}</option>`;
+    });
+    if (huidig) el.value = huidig;
+  });
+  // ook uitgave post vullen
+  const uitPost = document.getElementById('uit-post');
+  if (uitPost) {
+    const huidig = uitPost.value;
+    uitPost.innerHTML = '<option value="">— geen post —</option>';
+    D.begroting.forEach(b=>{ uitPost.innerHTML += `<option value="${b.id}">${esc(b.post)}</option>`; });
+    if (huidig) uitPost.value = huidig;
+  }
+}
+
+// ════════════════════════════════
+// OVERZICHT
+// ════════════════════════════════
+function tekenOverzicht() {
+  const p = D.project;
+  document.getElementById('ov-titel').textContent = p.dorp ? `Noodplan ${p.dorp}` : 'Noodplan';
+  document.getElementById('ov-sub').textContent = p.van && p.tot ? `${fmt(p.van)} – ${fmt(p.tot)}` : '';
+
+  const openTaken = D.taken.filter(t=>!t.gedaan).length;
+  const afgerondTaken = D.taken.filter(t=>t.gedaan).length;
+  const totDp = D.deelprojecten.length;
+  const actDp = D.deelprojecten.filter(d=>d.status==='actief').length;
+  const totInk = D.inkomsten.reduce((s,i)=>s+(parseFloat(i.bedrag)||0),0);
+  const totUit = D.uitgaven.reduce((s,u)=>s+(parseFloat(u.bedrag)||0),0);
+
+  document.getElementById('ov-banner').innerHTML = `
+    <div class="ov-item"><div class="ov-label">Deelprojecten</div><div class="ov-getal">${totDp}</div><div class="ov-sub">${actDp} actief</div></div>
+    <div class="ov-item"><div class="ov-label">Deelnemers</div><div class="ov-getal">${D.deelnemers.length}</div><div class="ov-sub">geregistreerd</div></div>
+    <div class="ov-item"><div class="ov-label">Open taken</div><div class="ov-getal">${openTaken}</div><div class="ov-sub">${afgerondTaken} afgerond</div></div>
+    <div class="ov-item"><div class="ov-label">Saldo</div><div class="ov-getal" style="font-size:22px;">${eur(totInk-totUit)}</div><div class="ov-sub">inkomsten – uitgaven</div></div>
+  `;
+
+  // Eerstvolgende mijlpaal
+  const vandaag = new Date().toISOString().slice(0,10);
+  const komend = D.tijdlijn.filter(t=>t.status==='gepland' && t.datum>=vandaag).sort((a,b)=>a.datum.localeCompare(b.datum))[0];
+  document.getElementById('ov-mijlpaal').innerHTML = komend
+    ? `<div style="font-weight:500;">${esc(komend.titel)}</div><div style="font-size:11px;color:var(--grijs);margin-top:3px;">${fmt(komend.datum)}</div>${komend.omschrijving?`<div style="font-size:11px;color:var(--grijs);margin-top:4px;">${esc(komend.omschrijving)}</div>`:''}`
+    : '<span style="color:var(--grijs);font-size:12px;">Geen geplande mijlpalen</span>';
+
+  // Open taken
+  const topTaken = D.taken.filter(t=>!t.gedaan).sort((a,b)=>(a.deadline||'9999').localeCompare(b.deadline||'9999')).slice(0,5);
+  document.getElementById('ov-taken').innerHTML = topTaken.length
+    ? topTaken.map(t=>`<div style="padding:4px 0;border-bottom:1px solid var(--beige-dark);font-size:12px;"><span style="font-weight:500;">${esc(t.wat)}</span>${t.wie?` <span style="color:var(--grijs);">— ${esc(t.wie)}</span>`:''}${t.deadline?`<span style="color:var(--grijs);font-size:10.5px;float:right;">${fmt(t.deadline)}</span>`:''}</div>`).join('')
+    : '<span style="color:var(--grijs);font-size:12px;">Geen open taken</span>';
+
+  // Deelprojecten
+  document.getElementById('ov-deelprojecten').innerHTML = D.deelprojecten.length
+    ? D.deelprojecten.map(dp=>`<div style="padding:4px 0;border-bottom:1px solid var(--beige-dark);font-size:12px;display:flex;justify-content:space-between;align-items:center;"><span>${esc(dp.naam)}</span><span class="badge badge-${dp.status}">${dp.status}</span></div>`).join('')
+    : '<span style="color:var(--grijs);font-size:12px;">Geen deelprojecten</span>';
+
+  // Budget
+  const totBegroot = D.begroting.reduce((s,b)=>s+(parseFloat(b.bedrag)||0),0);
+  document.getElementById('ov-budget').innerHTML = `
+    <div style="display:flex;justify-content:space-between;padding:4px 0;font-size:12px;border-bottom:1px solid var(--beige-dark);"><span>Begroot</span><span>${eur(totBegroot)}</span></div>
+    <div style="display:flex;justify-content:space-between;padding:4px 0;font-size:12px;border-bottom:1px solid var(--beige-dark);"><span>Inkomsten</span><span style="color:var(--groen);">${eur(totInk)}</span></div>
+    <div style="display:flex;justify-content:space-between;padding:4px 0;font-size:12px;border-bottom:1px solid var(--beige-dark);"><span>Uitgaven</span><span style="color:var(--rood);">${eur(totUit)}</span></div>
+    <div style="display:flex;justify-content:space-between;padding:6px 0;font-size:13px;font-weight:500;"><span>Resterend</span><span>${eur(totInk-totUit)}</span></div>
+  `;
+}
+
+// ════════════════════════════════
+// TIJDLIJN
+// ════════════════════════════════
+let bewTijdlijn = null;
+
+function tekenTijdlijn() {
+  const el = document.getElementById('tl-lijst');
+  const gesorteerd = D.tijdlijn.slice().sort((a,b)=>a.datum.localeCompare(b.datum));
+  if (!gesorteerd.length) { el.innerHTML = '<div class="leeg">Nog geen mijlpalen. Voeg de eerste toe.</div>'; return; }
+  el.innerHTML = gesorteerd.map(t=>`
+    <div class="tl-item">
+      <div class="tl-dot ${t.status}"></div>
+      <div class="tl-datum">${fmt(t.datum)} · <span class="badge badge-${t.status}">${t.status}</span></div>
+      <div class="tl-titel">${esc(t.titel)}</div>
+      ${t.omschrijving ? `<div class="tl-omsch">${esc(t.omschrijving)}</div>` : ''}
+      <button class="btn btn-s btn-k" style="margin-top:6px;" onclick="openTijdlijnModal('${t.id}')">✏ Bewerken</button>
+    </div>`).join('');
+}
+
+function openTijdlijnModal(id) {
+  bewTijdlijn = id||null;
+  if (id) {
+    const t=D.tijdlijn.find(x=>x.id===id); if(!t) return;
+    document.getElementById('m-tl-titel').textContent='Mijlpaal bewerken';
+    document.getElementById('tl-titel-inp').value=t.titel||'';
+    document.getElementById('tl-datum').value=t.datum||'';
+    document.getElementById('tl-status').value=t.status||'gepland';
+    document.getElementById('tl-omsch').value=t.omschrijving||'';
+    document.getElementById('tl-verw-btn').style.display='inline-flex';
+  } else {
+    document.getElementById('m-tl-titel').textContent='Mijlpaal toevoegen';
+    document.getElementById('tl-titel-inp').value='';
+    document.getElementById('tl-datum').value='';
+    document.getElementById('tl-status').value='gepland';
+    document.getElementById('tl-omsch').value='';
+    document.getElementById('tl-verw-btn').style.display='none';
+  }
+  document.getElementById('m-tijdlijn').classList.add('open');
+}
+
+function slaTijdlijnOp() {
+  const data={titel:document.getElementById('tl-titel-inp').value.trim(),datum:document.getElementById('tl-datum').value,status:document.getElementById('tl-status').value,omschrijving:document.getElementById('tl-omsch').value.trim()};
+  if (!data.titel) { alert('Geef een titel.'); return; }
+  if (bewTijdlijn) { const i=D.tijdlijn.findIndex(x=>x.id===bewTijdlijn); if(i>-1) Object.assign(D.tijdlijn[i],data); }
+  else D.tijdlijn.push(Object.assign({id:uid()},data));
+  save(); sluitModal('m-tijdlijn'); notif('Mijlpaal opgeslagen ✓'); tekenTijdlijn();
+}
+
+function verwijderTijdlijn() {
+  if(!bewTijdlijn||!confirm('Verwijderen?')) return;
+  D.tijdlijn=D.tijdlijn.filter(x=>x.id!==bewTijdlijn);
+  save(); sluitModal('m-tijdlijn'); notif('Verwijderd'); tekenTijdlijn();
+}
+
+// ════════════════════════════════
+// DEELPROJECTEN
+// ════════════════════════════════
+let bewDp = null;
+
+function tekenDeelprojecten() {
+  const tb=document.getElementById('dp-tabel');
+  if (!D.deelprojecten.length) { tb.innerHTML=`<tr><td colspan="6" class="leeg">Nog geen deelprojecten.</td></tr>`; return; }
+  tb.innerHTML=D.deelprojecten.map(dp=>`<tr>
+    <td style="font-weight:500;">${esc(dp.naam)}</td>
+    <td>${esc(dp.trekker)||'–'}</td>
+    <td><span class="badge badge-${dp.status}">${dp.status}</span></td>
+    <td style="font-size:11.5px;">${esc(dp.leden)||'–'}</td>
+    <td style="font-size:11.5px;color:var(--grijs);max-width:200px;">${esc(dp.notities)||''}</td>
+    <td><button class="btn btn-s btn-k" onclick="openDeelprojectModal('${dp.id}')">✏</button></td>
+  </tr>`).join('');
+}
+
+function openDeelprojectModal(id) {
+  bewDp=id||null;
+  if (id) {
+    const dp=D.deelprojecten.find(x=>x.id===id); if(!dp) return;
+    document.getElementById('m-dp-titel').textContent='Deelproject bewerken';
+    document.getElementById('dp-naam').value=dp.naam||'';
+    document.getElementById('dp-trekker').value=dp.trekker||'';
+    document.getElementById('dp-status').value=dp.status||'te-kiezen';
+    document.getElementById('dp-leden').value=dp.leden||'';
+    document.getElementById('dp-notities').value=dp.notities||'';
+    document.getElementById('dp-verw-btn').style.display='inline-flex';
+  } else {
+    document.getElementById('m-dp-titel').textContent='Deelproject toevoegen';
+    ['dp-naam','dp-trekker','dp-leden','dp-notities'].forEach(i=>document.getElementById(i).value='');
+    document.getElementById('dp-status').value='te-kiezen';
+    document.getElementById('dp-verw-btn').style.display='none';
+  }
+  document.getElementById('m-deelproject').classList.add('open');
+}
+
+function slaDeelprojectOp() {
+  const data={naam:document.getElementById('dp-naam').value.trim(),trekker:document.getElementById('dp-trekker').value.trim(),status:document.getElementById('dp-status').value,leden:document.getElementById('dp-leden').value.trim(),notities:document.getElementById('dp-notities').value.trim()};
+  if (!data.naam) { alert('Geef een naam.'); return; }
+  if (bewDp) { const i=D.deelprojecten.findIndex(x=>x.id===bewDp); if(i>-1) Object.assign(D.deelprojecten[i],data); }
+  else D.deelprojecten.push(Object.assign({id:uid()},data));
+  save(); sluitModal('m-deelproject'); notif('Deelproject opgeslagen ✓'); tekenDeelprojecten(); vulDpSelects();
+}
+
+function verwijderDeelproject() {
+  if(!bewDp||!confirm('Verwijderen?')) return;
+  D.deelprojecten=D.deelprojecten.filter(x=>x.id!==bewDp);
+  save(); sluitModal('m-deelproject'); notif('Verwijderd'); tekenDeelprojecten(); vulDpSelects();
+}
+
+// ════════════════════════════════
+// DEELNEMERS
+// ════════════════════════════════
+let bewDn = null;
+const rolLabel = {trekker:'Trekker',coordinatie:'Coördinatie',werkgroep:'Werkgroep',schrijver:'Schrijver',geinteresseerd:'Geïnteresseerde'};
+
+function tekenDeelnemers() {
+  const tb=document.getElementById('dn-tabel');
+  const rolFilter=document.getElementById('dn-filter-rol')?.value||'';
+  const dpFilter=document.getElementById('dn-filter-dp')?.value||'';
+  let lijst=D.deelnemers.slice();
+  if (rolFilter) lijst=lijst.filter(d=>d.rol===rolFilter);
+  if (dpFilter) lijst=lijst.filter(d=>d.dpId===dpFilter);
+  lijst.sort((a,b)=>(a.naam||'').localeCompare(b.naam||'','nl'));
+  if (!lijst.length) { tb.innerHTML=`<tr><td colspan="7" class="leeg">Geen deelnemers gevonden.</td></tr>`; return; }
+  tb.innerHTML=lijst.map(d=>{
+    const dp=D.deelprojecten.find(x=>x.id===d.dpId);
+    return `<tr>
+      <td style="font-weight:500;">${esc(d.naam)}</td>
+      <td><span class="badge badge-actief">${rolLabel[d.rol]||d.rol}</span></td>
+      <td style="font-size:11.5px;">${dp?esc(dp.naam):'–'}</td>
+      <td style="font-size:11.5px;">${esc(d.telefoon)||'–'}</td>
+      <td style="font-size:11.5px;">${esc(d.email)||'–'}</td>
+      <td style="font-size:11.5px;color:var(--grijs);">${esc(d.notities)||''}</td>
+      <td><button class="btn btn-s btn-k" onclick="openDeelnemerModal('${d.id}')">✏</button></td>
+    </tr>`;
+  }).join('');
+}
+
+function openDeelnemerModal(id) {
+  vulDpSelects();
+  bewDn=id||null;
+  if (id) {
+    const d=D.deelnemers.find(x=>x.id===id); if(!d) return;
+    document.getElementById('m-dn-titel').textContent='Deelnemer bewerken';
+    document.getElementById('dn-naam').value=d.naam||'';
+    document.getElementById('dn-tel').value=d.telefoon||'';
+    document.getElementById('dn-email').value=d.email||'';
+    document.getElementById('dn-rol').value=d.rol||'werkgroep';
+    document.getElementById('dn-dp').value=d.dpId||'';
+    document.getElementById('dn-notities').value=d.notities||'';
+    document.getElementById('dn-verw-btn').style.display='inline-flex';
+  } else {
+    document.getElementById('m-dn-titel').textContent='Deelnemer toevoegen';
+    ['dn-naam','dn-tel','dn-email','dn-notities'].forEach(i=>document.getElementById(i).value='');
+    document.getElementById('dn-rol').value='werkgroep';
+    document.getElementById('dn-dp').value='';
+    document.getElementById('dn-verw-btn').style.display='none';
+  }
+  document.getElementById('m-deelnemer').classList.add('open');
+}
+
+function slaDeelnemerOp() {
+  const naam=document.getElementById('dn-naam').value.trim();
+  if (!naam) { alert('Geef een naam.'); return; }
+  const data={naam,telefoon:document.getElementById('dn-tel').value.trim(),email:document.getElementById('dn-email').value.trim(),rol:document.getElementById('dn-rol').value,dpId:document.getElementById('dn-dp').value,notities:document.getElementById('dn-notities').value.trim()};
+  if (bewDn) { const i=D.deelnemers.findIndex(x=>x.id===bewDn); if(i>-1) Object.assign(D.deelnemers[i],data); }
+  else D.deelnemers.push(Object.assign({id:uid()},data));
+  save(); sluitModal('m-deelnemer'); notif('Deelnemer opgeslagen ✓'); tekenDeelnemers();
+}
+
+function verwijderDeelnemer() {
+  if(!bewDn||!confirm('Verwijderen?')) return;
+  D.deelnemers=D.deelnemers.filter(x=>x.id!==bewDn);
+  save(); sluitModal('m-deelnemer'); notif('Verwijderd'); tekenDeelnemers();
+}
+
+// ════════════════════════════════
+// TAKEN
+// ════════════════════════════════
+let bewTaak = null;
+
+function tekenTaken() {
+  const el=document.getElementById('taak-lijst');
+  const filter=document.getElementById('taak-filter')?.value||'open';
+  let lijst=D.taken.slice();
+  if (filter==='open') lijst=lijst.filter(t=>!t.gedaan);
+  else if (filter==='gedaan') lijst=lijst.filter(t=>t.gedaan);
+  lijst.sort((a,b)=>{
+    if (a.gedaan!==b.gedaan) return a.gedaan?1:-1;
+    return (a.deadline||'9999').localeCompare(b.deadline||'9999');
+  });
+  if (!lijst.length) { el.innerHTML='<div class="leeg">Geen taken gevonden.</div>'; return; }
+  el.innerHTML=lijst.map(t=>{
+    const dp=D.deelprojecten.find(x=>x.id===t.dpId);
+    const vandaag=new Date().toISOString().slice(0,10);
+    const laat=!t.gedaan&&t.deadline&&t.deadline<vandaag;
+    return `<div class="taak-rij ${t.gedaan?'gedaan':''}">
+      <div class="taak-check ${t.gedaan?'gedaan':''}" onclick="toggleTaak('${t.id}')">${t.gedaan?'✓':''}</div>
+      <div class="taak-inhoud">
+        <div class="taak-wat">${esc(t.wat)}</div>
+        <div class="taak-meta">
+          ${t.wie?`<span>👤 ${esc(t.wie)}</span> `:''}
+          ${t.deadline?`<span style="${laat?'color:var(--rood);font-weight:500;':''}">📅 ${fmt(t.deadline)}</span> `:''}
+          ${dp?`<span>📁 ${esc(dp.naam)}</span>`:''}
+          ${t.gedaan&&t.gedaanOp?`<span style="color:var(--groen);"> ✓ ${fmt(t.gedaanOp)}</span>`:''}
+        </div>
+        ${t.notities?`<div style="font-size:11px;color:var(--grijs);margin-top:2px;">${esc(t.notities)}</div>`:''}
+      </div>
+      <button class="btn btn-s btn-k" onclick="openTaakModal('${t.id}')">✏</button>
+    </div>`;
+  }).join('');
+}
+
+function toggleTaak(id) {
+  const t=D.taken.find(x=>x.id===id); if(!t) return;
+  t.gedaan=!t.gedaan;
+  t.gedaanOp=t.gedaan?new Date().toISOString().slice(0,10):null;
+  save(); tekenTaken();
+}
+
+function openTaakModal(id) {
+  vulDpSelects();
+  bewTaak=id||null;
+  if (id) {
+    const t=D.taken.find(x=>x.id===id); if(!t) return;
+    document.getElementById('m-taak-titel').textContent='Taak bewerken';
+    document.getElementById('taak-wat').value=t.wat||'';
+    document.getElementById('taak-wie').value=t.wie||'';
+    document.getElementById('taak-deadline').value=t.deadline||'';
+    document.getElementById('taak-dp').value=t.dpId||'';
+    document.getElementById('taak-notities').value=t.notities||'';
+    document.getElementById('taak-verw-btn').style.display='inline-flex';
+  } else {
+    document.getElementById('m-taak-titel').textContent='Taak toevoegen';
+    ['taak-wat','taak-wie','taak-deadline','taak-notities'].forEach(i=>document.getElementById(i).value='');
+    document.getElementById('taak-dp').value='';
+    document.getElementById('taak-verw-btn').style.display='none';
+  }
+  document.getElementById('m-taak').classList.add('open');
+}
+
+function slaTaakOp() {
+  const wat=document.getElementById('taak-wat').value.trim();
+  if (!wat) { alert('Geef een omschrijving.'); return; }
+  const data={wat,wie:document.getElementById('taak-wie').value.trim(),deadline:document.getElementById('taak-deadline').value,dpId:document.getElementById('taak-dp').value,notities:document.getElementById('taak-notities').value.trim()};
+  if (bewTaak) { const i=D.taken.findIndex(x=>x.id===bewTaak); if(i>-1) Object.assign(D.taken[i],data); }
+  else D.taken.push(Object.assign({id:uid(),gedaan:false,gedaanOp:null},data));
+  save(); sluitModal('m-taak'); notif('Taak opgeslagen ✓'); tekenTaken();
+}
+
+function verwijderTaak() {
+  if(!bewTaak||!confirm('Verwijderen?')) return;
+  D.taken=D.taken.filter(x=>x.id!==bewTaak);
+  save(); sluitModal('m-taak'); notif('Verwijderd'); tekenTaken();
+}
+
+// ════════════════════════════════
+// VERGADERINGEN
+// ════════════════════════════════
+let bewVerg = null;
+const vergTypeLabel={groot:'Grote bijeenkomst',coordinatie:'Coördinatie overleg',werkgroep:'Werkgroep'};
+
+function tekenVergaderingen() {
+  const el=document.getElementById('verg-lijst');
+  const gesorteerd=D.vergaderingen.slice().sort((a,b)=>b.datum.localeCompare(a.datum));
+  if (!gesorteerd.length) { el.innerHTML='<div class="leeg">Nog geen vergaderingen.</div>'; return; }
+  el.innerHTML=gesorteerd.map(v=>{
+    const dp=D.deelprojecten.find(x=>x.id===v.dpId);
+    const agenda=(v.agenda||'').split('\n').filter(Boolean);
+    return `<div class="verg-item">
+      <div class="verg-header">
+        <div>
+          <span style="font-weight:500;font-size:13px;">${fmt(v.datum)}</span>
+          <span class="badge badge-actief" style="margin-left:8px;">${vergTypeLabel[v.type]||v.type}</span>
+          ${dp?`<span class="badge badge-gepland" style="margin-left:4px;">${esc(dp.naam)}</span>`:''}
+        </div>
+        <button class="btn btn-s btn-k" onclick="openVergaderingModal('${v.id}')">✏ Bewerken</button>
+      </div>
+      ${v.locatie?`<div style="font-size:11.5px;color:var(--grijs);margin-bottom:8px;">📍 ${esc(v.locatie)}</div>`:''}
+      ${agenda.length?`<div style="margin-bottom:8px;"><div style="font-size:10px;text-transform:uppercase;letter-spacing:0.5px;color:var(--grijs);margin-bottom:6px;">Agenda</div>${agenda.map((p,i)=>`<div class="agenda-punt"><span class="agenda-nr">${i+1}.</span><span>${esc(p)}</span></div>`).join('')}</div>`:''}
+      ${v.notulen?`<div style="margin-bottom:8px;"><div style="font-size:10px;text-transform:uppercase;letter-spacing:0.5px;color:var(--grijs);margin-bottom:4px;">Notulen</div><div style="font-size:12px;white-space:pre-wrap;color:var(--tekst);">${esc(v.notulen)}</div></div>`:''}
+      ${v.aanwezig?`<div style="font-size:11px;color:var(--grijs);">👥 ${esc(v.aanwezig)}</div>`:''}
+    </div>`;
+  }).join('');
+}
+
+function openVergaderingModal(id) {
+  vulDpSelects();
+  bewVerg=id||null;
+  if (id) {
+    const v=D.vergaderingen.find(x=>x.id===id); if(!v) return;
+    document.getElementById('m-verg-titel').textContent='Vergadering bewerken';
+    document.getElementById('verg-datum').value=v.datum||'';
+    document.getElementById('verg-type').value=v.type||'groot';
+    document.getElementById('verg-locatie').value=v.locatie||'';
+    document.getElementById('verg-dp').value=v.dpId||'';
+    document.getElementById('verg-agenda').value=v.agenda||'';
+    document.getElementById('verg-notulen').value=v.notulen||'';
+    document.getElementById('verg-aanwezig').value=v.aanwezig||'';
+    document.getElementById('verg-verw-btn').style.display='inline-flex';
+  } else {
+    document.getElementById('m-verg-titel').textContent='Vergadering toevoegen';
+    ['verg-datum','verg-locatie','verg-agenda','verg-notulen','verg-aanwezig'].forEach(i=>document.getElementById(i).value='');
+    document.getElementById('verg-type').value='groot';
+    document.getElementById('verg-dp').value='';
+    document.getElementById('verg-verw-btn').style.display='none';
+  }
+  document.getElementById('m-vergadering').classList.add('open');
+}
+
+function slaVergaderingOp() {
+  const datum=document.getElementById('verg-datum').value;
+  if (!datum) { alert('Geef een datum.'); return; }
+  const data={datum,type:document.getElementById('verg-type').value,locatie:document.getElementById('verg-locatie').value.trim(),dpId:document.getElementById('verg-dp').value,agenda:document.getElementById('verg-agenda').value.trim(),notulen:document.getElementById('verg-notulen').value.trim(),aanwezig:document.getElementById('verg-aanwezig').value.trim()};
+  if (bewVerg) { const i=D.vergaderingen.findIndex(x=>x.id===bewVerg); if(i>-1) Object.assign(D.vergaderingen[i],data); }
+  else D.vergaderingen.push(Object.assign({id:uid()},data));
+  save(); sluitModal('m-vergadering'); notif('Vergadering opgeslagen ✓'); tekenVergaderingen();
+}
+
+function verwijderVergadering() {
+  if(!bewVerg||!confirm('Verwijderen?')) return;
+  D.vergaderingen=D.vergaderingen.filter(x=>x.id!==bewVerg);
+  save(); sluitModal('m-vergadering'); notif('Verwijderd'); tekenVergaderingen();
+}
+
+// ════════════════════════════════
+// COMMUNICATIE
+// ════════════════════════════════
+let bewComm = null;
+const kanaalLabel={oek:'OEK',whatsapp:'WhatsApp',email:'E-mail',poster:'Poster/flyer',anders:'Anders'};
+const kanaalClass={oek:'kanaal-oek',whatsapp:'kanaal-whatsapp',email:'kanaal-email',poster:'kanaal-poster',anders:'kanaal-anders'};
+
+function tekenCommunicatie() {
+  const el=document.getElementById('comm-lijst');
+  const filter=document.getElementById('comm-filter')?.value||'';
+  let lijst=D.communicatie.slice();
+  if (filter) lijst=lijst.filter(c=>c.kanaal===filter);
+  lijst.sort((a,b)=>b.datum.localeCompare(a.datum));
+  if (!lijst.length) { el.innerHTML='<div class="leeg">Geen berichten gevonden.</div>'; return; }
+  el.innerHTML=lijst.map(c=>`
+    <div class="comm-item">
+      <div class="comm-header">
+        <span class="kanaal-badge ${kanaalClass[c.kanaal]||'kanaal-anders'}">${kanaalLabel[c.kanaal]||c.kanaal}</span>
+        <span style="font-size:11.5px;color:var(--grijs);">${fmt(c.datum)}</span>
+        <span class="badge badge-${c.status==='verzonden'?'verzonden':'gepland'}">${c.status}</span>
+        <span style="font-weight:500;flex:1;">${esc(c.onderwerp)}</span>
+        <button class="btn btn-s btn-k" onclick="openCommModal('${c.id}')">✏</button>
+      </div>
+      ${c.inhoud?`<div class="comm-inhoud">${esc(c.inhoud)}</div>`:''}
+    </div>`).join('');
+}
+
+function openCommModal(id) {
+  bewComm=id||null;
+  if (id) {
+    const c=D.communicatie.find(x=>x.id===id); if(!c) return;
+    document.getElementById('m-comm-titel').textContent='Bericht bewerken';
+    document.getElementById('comm-datum').value=c.datum||'';
+    document.getElementById('comm-kanaal').value=c.kanaal||'oek';
+    document.getElementById('comm-onderwerp').value=c.onderwerp||'';
+    document.getElementById('comm-status').value=c.status||'gepland';
+    document.getElementById('comm-inhoud').value=c.inhoud||'';
+    document.getElementById('comm-verw-btn').style.display='inline-flex';
+  } else {
+    document.getElementById('m-comm-titel').textContent='Bericht toevoegen';
+    document.getElementById('comm-datum').value=new Date().toISOString().slice(0,10);
+    ['comm-onderwerp','comm-inhoud'].forEach(i=>document.getElementById(i).value='');
+    document.getElementById('comm-kanaal').value='oek';
+    document.getElementById('comm-status').value='gepland';
+    document.getElementById('comm-verw-btn').style.display='none';
+  }
+  document.getElementById('m-communicatie').classList.add('open');
+}
+
+function slaCommOp() {
+  const onderwerp=document.getElementById('comm-onderwerp').value.trim();
+  if (!onderwerp) { alert('Geef een onderwerp.'); return; }
+  const data={datum:document.getElementById('comm-datum').value,kanaal:document.getElementById('comm-kanaal').value,onderwerp,status:document.getElementById('comm-status').value,inhoud:document.getElementById('comm-inhoud').value.trim()};
+  if (bewComm) { const i=D.communicatie.findIndex(x=>x.id===bewComm); if(i>-1) Object.assign(D.communicatie[i],data); }
+  else D.communicatie.push(Object.assign({id:uid()},data));
+  save(); sluitModal('m-communicatie'); notif('Bericht opgeslagen ✓'); tekenCommunicatie();
+}
+
+function verwijderComm() {
+  if(!bewComm||!confirm('Verwijderen?')) return;
+  D.communicatie=D.communicatie.filter(x=>x.id!==bewComm);
+  save(); sluitModal('m-communicatie'); notif('Verwijderd'); tekenCommunicatie();
+}
+
+// ════════════════════════════════
+// FINANCIËN
+// ════════════════════════════════
+let bewBp=null, bewUit=null, bewInk=null;
+
+function tekenFinancien() {
+  const totBegroot=D.begroting.reduce((s,b)=>s+(parseFloat(b.bedrag)||0),0);
+  const totUit=D.uitgaven.reduce((s,u)=>s+(parseFloat(u.bedrag)||0),0);
+  const totInk=D.inkomsten.reduce((s,i)=>s+(parseFloat(i.bedrag)||0),0);
+  const saldo=totInk-totUit;
+
+  document.getElementById('fin-overzicht').innerHTML=`
+    <div class="kaart" style="margin:0;padding:14px 18px;">
+      <div style="font-size:10px;text-transform:uppercase;letter-spacing:0.5px;color:var(--grijs);margin-bottom:4px;">Totaal begroot</div>
+      <div class="fin-saldo">${eur(totBegroot)}</div>
+    </div>
+    <div class="kaart" style="margin:0;padding:14px 18px;">
+      <div style="font-size:10px;text-transform:uppercase;letter-spacing:0.5px;color:var(--grijs);margin-bottom:4px;">Inkomsten</div>
+      <div class="fin-saldo pos">${eur(totInk)}</div>
+    </div>
+    <div class="kaart" style="margin:0;padding:14px 18px;">
+      <div style="font-size:10px;text-transform:uppercase;letter-spacing:0.5px;color:var(--grijs);margin-bottom:4px;">Uitgaven</div>
+      <div class="fin-saldo neg">${eur(totUit)}</div>
+    </div>
+    <div class="kaart" style="margin:0;padding:14px 18px;">
+      <div style="font-size:10px;text-transform:uppercase;letter-spacing:0.5px;color:var(--grijs);margin-bottom:4px;">Saldo</div>
+      <div class="fin-saldo ${saldo>=0?'pos':'neg'}">${eur(saldo)}</div>
+    </div>`;
+
+  // Begroting
+  let totWerkelijk=0;
+  const bgTb=document.getElementById('begroting-tabel');
+  if (!D.begroting.length) { bgTb.innerHTML=`<tr><td colspan="6" class="leeg">Geen begrotingsposten.</td></tr>`; }
+  else bgTb.innerHTML=D.begroting.map(b=>{
+    const werkelijk=D.uitgaven.filter(u=>u.postId===b.id).reduce((s,u)=>s+(parseFloat(u.bedrag)||0),0);
+    totWerkelijk+=werkelijk;
+    const verschil=(parseFloat(b.bedrag)||0)-werkelijk;
+    return `<tr>
+      <td style="font-weight:500;">${esc(b.post)}</td>
+      <td style="font-size:11.5px;color:var(--grijs);">${esc(b.toelichting)||''}</td>
+      <td class="bedrag">${eur(b.bedrag)}</td>
+      <td class="bedrag">${eur(werkelijk)}</td>
+      <td class="bedrag" style="color:${verschil>=0?'var(--groen)':'var(--rood)'};">${eur(verschil)}</td>
+      <td><button class="btn btn-s btn-k" onclick="openBegPostModal('${b.id}')">✏</button></td>
+    </tr>`;
+  }).join('');
+  document.getElementById('beg-totaal-begroot').textContent=eur(totBegroot);
+  document.getElementById('beg-totaal-werkelijk').textContent=eur(totWerkelijk);
+  const totVerschil=totBegroot-totWerkelijk;
+  const tvEl=document.getElementById('beg-totaal-verschil');
+  tvEl.textContent=eur(totVerschil); tvEl.style.color=totVerschil>=0?'var(--groen)':'var(--rood)';
+
+  // Uitgaven
+  const uitTb=document.getElementById('uitgaven-tabel');
+  const gesUit=D.uitgaven.slice().sort((a,b)=>b.datum.localeCompare(a.datum));
+  if (!gesUit.length) { uitTb.innerHTML=`<tr><td colspan="7" class="leeg">Geen uitgaven.</td></tr>`; }
+  else uitTb.innerHTML=gesUit.map(u=>{
+    const post=D.begroting.find(b=>b.id===u.postId);
+    return `<tr>
+      <td>${fmt(u.datum)}</td>
+      <td style="font-weight:500;">${esc(u.omschrijving)}</td>
+      <td style="font-size:11.5px;">${post?esc(post.post):'–'}</td>
+      <td style="font-size:11.5px;">${esc(u.declarant)||'–'}</td>
+      <td class="bedrag">${eur(u.bedrag)}</td>
+      <td><span class="badge badge-${u.betaald==='ja'?'afgerond':'gepland'}">${u.betaald==='ja'?'Ja':'Nee'}</span></td>
+      <td><button class="btn btn-s btn-k" onclick="openUitgaveModal('${u.id}')">✏</button></td>
+    </tr>`;
+  }).join('');
+  document.getElementById('uit-totaal').textContent=eur(totUit);
+
+  // Inkomsten
+  const inkTb=document.getElementById('inkomsten-tabel');
+  const gesInk=D.inkomsten.slice().sort((a,b)=>b.datum.localeCompare(a.datum));
+  if (!gesInk.length) { inkTb.innerHTML=`<tr><td colspan="5" class="leeg">Geen inkomsten.</td></tr>`; }
+  else inkTb.innerHTML=gesInk.map(i=>`<tr>
+    <td>${fmt(i.datum)}</td>
+    <td style="font-weight:500;">${esc(i.bron)}</td>
+    <td style="font-size:11.5px;color:var(--grijs);">${esc(i.omschrijving)||''}</td>
+    <td class="bedrag" style="color:var(--groen);">${eur(i.bedrag)}</td>
+    <td><button class="btn btn-s btn-k" onclick="openInkomstModal('${i.id}')">✏</button></td>
+  </tr>`).join('');
+  document.getElementById('ink-totaal').textContent=eur(totInk);
+}
+
+function openBegPostModal(id) {
+  bewBp=id||null;
+  if (id) {
+    const b=D.begroting.find(x=>x.id===id); if(!b) return;
+    document.getElementById('m-bp-titel').textContent='Post bewerken';
+    document.getElementById('bp-post').value=b.post||'';
+    document.getElementById('bp-toelichting').value=b.toelichting||'';
+    document.getElementById('bp-bedrag').value=b.bedrag||'';
+    document.getElementById('bp-verw-btn').style.display='inline-flex';
+  } else {
+    document.getElementById('m-bp-titel').textContent='Post toevoegen';
+    ['bp-post','bp-toelichting','bp-bedrag'].forEach(i=>document.getElementById(i).value='');
+    document.getElementById('bp-verw-btn').style.display='none';
+  }
+  document.getElementById('m-begpost').classList.add('open');
+}
+
+function slaBegPostOp() {
+  const post=document.getElementById('bp-post').value.trim();
+  if (!post) { alert('Geef een naam.'); return; }
+  const data={post,toelichting:document.getElementById('bp-toelichting').value.trim(),bedrag:parseFloat(document.getElementById('bp-bedrag').value)||0};
+  if (bewBp) { const i=D.begroting.findIndex(x=>x.id===bewBp); if(i>-1) Object.assign(D.begroting[i],data); }
+  else D.begroting.push(Object.assign({id:uid()},data));
+  save(); sluitModal('m-begpost'); notif('Post opgeslagen ✓'); tekenFinancien(); vulDpSelects();
+}
+
+function verwijderBegPost() {
+  if(!bewBp||!confirm('Post verwijderen?')) return;
+  D.begroting=D.begroting.filter(x=>x.id!==bewBp);
+  save(); sluitModal('m-begpost'); notif('Verwijderd'); tekenFinancien();
+}
+
+function openUitgaveModal(id) {
+  vulDpSelects();
+  bewUit=id||null;
+  if (id) {
+    const u=D.uitgaven.find(x=>x.id===id); if(!u) return;
+    document.getElementById('m-uit-titel').textContent='Uitgave bewerken';
+    document.getElementById('uit-datum').value=u.datum||'';
+    document.getElementById('uit-bedrag').value=u.bedrag||'';
+    document.getElementById('uit-omschrijving').value=u.omschrijving||'';
+    document.getElementById('uit-post').value=u.postId||'';
+    document.getElementById('uit-declarant').value=u.declarant||'';
+    document.getElementById('uit-betaald').value=u.betaald||'nee';
+    document.getElementById('uit-verw-btn').style.display='inline-flex';
+  } else {
+    document.getElementById('m-uit-titel').textContent='Uitgave toevoegen';
+    document.getElementById('uit-datum').value=new Date().toISOString().slice(0,10);
+    ['uit-bedrag','uit-omschrijving','uit-declarant'].forEach(i=>document.getElementById(i).value='');
+    document.getElementById('uit-post').value='';
+    document.getElementById('uit-betaald').value='nee';
+    document.getElementById('uit-verw-btn').style.display='none';
+  }
+  document.getElementById('m-uitgave').classList.add('open');
+}
+
+function slaUitgaveOp() {
+  const omschrijving=document.getElementById('uit-omschrijving').value.trim();
+  if (!omschrijving) { alert('Geef een omschrijving.'); return; }
+  const data={datum:document.getElementById('uit-datum').value,bedrag:parseFloat(document.getElementById('uit-bedrag').value)||0,omschrijving,postId:document.getElementById('uit-post').value,declarant:document.getElementById('uit-declarant').value.trim(),betaald:document.getElementById('uit-betaald').value};
+  if (bewUit) { const i=D.uitgaven.findIndex(x=>x.id===bewUit); if(i>-1) Object.assign(D.uitgaven[i],data); }
+  else D.uitgaven.push(Object.assign({id:uid()},data));
+  save(); sluitModal('m-uitgave'); notif('Uitgave opgeslagen ✓'); tekenFinancien();
+}
+
+function verwijderUitgave() {
+  if(!bewUit||!confirm('Verwijderen?')) return;
+  D.uitgaven=D.uitgaven.filter(x=>x.id!==bewUit);
+  save(); sluitModal('m-uitgave'); notif('Verwijderd'); tekenFinancien();
+}
+
+function openInkomstModal(id) {
+  bewInk=id||null;
+  if (id) {
+    const i=D.inkomsten.find(x=>x.id===id); if(!i) return;
+    document.getElementById('m-ink-titel').textContent='Inkomst bewerken';
+    document.getElementById('ink-datum').value=i.datum||'';
+    document.getElementById('ink-bedrag').value=i.bedrag||'';
+    document.getElementById('ink-bron').value=i.bron||'';
+    document.getElementById('ink-omschrijving').value=i.omschrijving||'';
+    document.getElementById('ink-verw-btn').style.display='inline-flex';
+  } else {
+    document.getElementById('m-ink-titel').textContent='Inkomst toevoegen';
+    document.getElementById('ink-datum').value=new Date().toISOString().slice(0,10);
+    ['ink-bedrag','ink-bron','ink-omschrijving'].forEach(x=>document.getElementById(x).value='');
+    document.getElementById('ink-verw-btn').style.display='none';
+  }
+  document.getElementById('m-inkomst').classList.add('open');
+}
+
+function slaInkomstOp() {
+  const bron=document.getElementById('ink-bron').value.trim();
+  if (!bron) { alert('Geef een bron.'); return; }
+  const data={datum:document.getElementById('ink-datum').value,bedrag:parseFloat(document.getElementById('ink-bedrag').value)||0,bron,omschrijving:document.getElementById('ink-omschrijving').value.trim()};
+  if (bewInk) { const i=D.inkomsten.findIndex(x=>x.id===bewInk); if(i>-1) Object.assign(D.inkomsten[i],data); }
+  else D.inkomsten.push(Object.assign({id:uid()},data));
+  save(); sluitModal('m-inkomst'); notif('Inkomst opgeslagen ✓'); tekenFinancien();
+}
+
+function verwijderInkomst() {
+  if(!bewInk||!confirm('Verwijderen?')) return;
+  D.inkomsten=D.inkomsten.filter(x=>x.id!==bewInk);
+  save(); sluitModal('m-inkomst'); notif('Verwijderd'); tekenFinancien();
+}
+
+// ════════════════════════════════
+// INSTELLINGEN
+// ════════════════════════════════
+function laadInstellingen() {
+  const p=D.project;
+  document.getElementById('inst-dorp').value=p.dorp||'';
+  document.getElementById('inst-van').value=p.van||'';
+  document.getElementById('inst-tot').value=p.tot||'';
+  document.getElementById('inst-subsidie').value=p.subsidie||'';
+  document.getElementById('inst-contact-naam').value=p.contactNaam||'';
+  document.getElementById('inst-contact-email').value=p.contactEmail||'';
+  document.getElementById('inst-fase').value=p.fase||'project';
+}
+
+function slaInstellingenOp() {
+  D.project={
+    dorp:document.getElementById('inst-dorp').value.trim(),
+    van:document.getElementById('inst-van').value,
+    tot:document.getElementById('inst-tot').value,
+    subsidie:document.getElementById('inst-subsidie').value.trim(),
+    contactNaam:document.getElementById('inst-contact-naam').value.trim(),
+    contactEmail:document.getElementById('inst-contact-email').value.trim(),
+    fase:document.getElementById('inst-fase').value
+  };
+  save();
+  document.getElementById('dorp-tag').textContent=D.project.dorp||'–';
+  notif('Instellingen opgeslagen ✓');
+}
+
+function exportJSON() {
+  const blob=new Blob([JSON.stringify(D,null,2)],{type:'application/json'});
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);
+  a.download=`noodplan_${(D.project.dorp||'export').replace(/\s/g,'_')}_${new Date().toISOString().slice(0,10)}.json`;
+  a.click();
+}
+
+function importJSON(event) {
+  const f=event.target.files[0]; if(!f) return;
+  const r=new FileReader();
+  r.onload=e=>{
+    try {
+      const nieuw=JSON.parse(e.target.result);
+      D=Object.assign(defaultData(),nieuw);
+      save(); herlaad(); notif('Data geladen ✓');
+    } catch { alert('Fout: ongeldig JSON-bestand.'); }
+  };
+  r.readAsText(f);
+  event.target.value='';
+}
+
+function verwijderAlles() {
+  if (!confirm('Alle data wissen?')) return;
+  if (!confirm('Zeker weten? Dit kan niet ongedaan worden gemaakt.')) return;
+  localStorage.removeItem(KEY);
+  D=defaultData(); herlaad(); notif('Data gewist');
+}
+
+// ════════════════════════════════
+// MODALS
+// ════════════════════════════════
+function sluitModal(id) { document.getElementById(id).classList.remove('open'); }
+document.querySelectorAll('.modal-overlay').forEach(m=>{
+  m.addEventListener('click',function(e){ if(e.target===this) sluitModal(this.id); });
+});
+
+// ════════════════════════════════
+// HERLAAD
+// ════════════════════════════════
+function herlaad() {
+  document.getElementById('dorp-tag').textContent=D.project.dorp||'–';
+  tekenOverzicht();
+}
+
+// ════════════════════════════════
+// START
+// ════════════════════════════════
+function init() {
+  // Vul Zweeloo-data als de app voor het eerst wordt geopend
+  if (localStorage.getItem(KEY)) return;
+
+  D.project = {
+    dorp:'Zweeloo', van:'2027-01-22', tot:'2027-04-16',
+    subsidie:'Vfonds (Samen Weerbaar)', contactNaam:'Raymond Visser',
+    contactEmail:'noodplanzweeloo@gmail.com', fase:'project'
+  };
+
+  D.tijdlijn = [
+    {id:uid(),titel:'Voorlichtingsavond',datum:'2026-12-18',status:'gepland',omschrijving:'Eerste kennismaking. Flyer verspreiden, brandweer uitnodigen. Betaald door Dorpsbelangen.'},
+    {id:uid(),titel:'Startbijeenkomst',datum:'2027-01-22',status:'gepland',omschrijving:'Ideeën, zorgen en mogelijkheden ophalen. Noodsituaties bespreken. De Spil, 19.30 uur.'},
+    {id:uid(),titel:'Tweede bijeenkomst',datum:'2027-02-01',status:'gepland',omschrijving:'Prioriteiten bepalen en noodsituaties kiezen.'},
+    {id:uid(),titel:'Concept draaiboek gereed',datum:'2027-03-15',status:'gepland',omschrijving:'Draaiboek in losse bladen uitgewerkt, afstemmen met gemeente.'},
+    {id:uid(),titel:'Terugkoppeling concept',datum:'2027-04-01',status:'gepland',omschrijving:'Concept laten lezen en bijstellen door dorpsgenoten.'},
+    {id:uid(),titel:'Oplevering draaiboek',datum:'2027-04-16',status:'gepland',omschrijving:'Uitreiking op jaarvergadering Dorpsbelangen. A5-mapje per huishouden (130), noodfluitjes.'},
+  ];
+
+  D.deelprojecten = [
+    {id:uid(),naam:'Stroomuitval',trekker:'',status:'te-kiezen',leden:'',notities:'Dagenlang geen licht, verwarming, internet of pinnen.'},
+    {id:uid(),naam:'Storm en wateroverlast',trekker:'',status:'te-kiezen',leden:'',notities:'Storm, wateroverlast of overstroming.'},
+    {id:uid(),naam:'Brand en natuurbrand',trekker:'',status:'te-kiezen',leden:'',notities:'Brand of natuurbrand rond Zweeloo.'},
+    {id:uid(),naam:'Communicatie & cyber',trekker:'',status:'te-kiezen',leden:'',notities:'Geen internet of telefoon, cyberaanval.'},
+    {id:uid(),naam:'Grote crisis',trekker:'',status:'te-kiezen',leden:'',notities:'Evacuatie, vervoer, oorlogsdreiging.'},
+    {id:uid(),naam:'Mijn eigen noodplan',trekker:'',status:'te-kiezen',leden:'',notities:'Wat heb ik thuis nodig de eerste 72 uur?'},
+  ];
+
+  D.taken = [
+    {id:uid(),wat:'Flyer en uitnodiging verspreiden voor 18 december',wie:'Raymond Visser',deadline:'2026-12-10',dpId:'',notities:'',gedaan:false,gedaanOp:null},
+    {id:uid(),wat:'Brandweer uitnodigen voor voorlichtingsavond',wie:'Raymond Visser',deadline:'2026-12-05',dpId:'',notities:'',gedaan:false,gedaanOp:null},
+    {id:uid(),wat:'Zaal De Spil reserveren voor 22 januari',wie:'',deadline:'2026-12-15',dpId:'',notities:'',gedaan:false,gedaanOp:null},
+    {id:uid(),wat:'Gespreksleider regelen voor startbijeenkomst',wie:'',deadline:'2027-01-10',dpId:'',notities:'Budget: 2 × €125',gedaan:false,gedaanOp:null},
+    {id:uid(),wat:'Offertes opvragen voor draaiboek drukwerk (160 ex. A5)',wie:'',deadline:'2027-02-01',dpId:'',notities:'Raming: €1.000',gedaan:false,gedaanOp:null},
+    {id:uid(),wat:'Noodfluitjes bestellen (260 stuks, Prolech)',wie:'',deadline:'2027-03-01',dpId:'',notities:'Ca. €2,49/stuk incl. btw',gedaan:false,gedaanOp:null},
+    {id:uid(),wat:'Vfonds subsidieaanvraag indienen',wie:'Raymond Visser',deadline:'2026-11-27',dpId:'',notities:'Uiterlijk 8 weken voor start',gedaan:false,gedaanOp:null},
+  ];
+
+  D.begroting = [
+    {id:uid(),post:'Draaiboeken (A5, losbladig)',toelichting:'160 exemplaren: 130 huishoudens, ca. 20 bedrijven en 10 reserve',bedrag:1000},
+    {id:uid(),post:'Zaalhuur grote bijeenkomsten',toelichting:'3 avonden in De Spil × €100',bedrag:300},
+    {id:uid(),post:'Zaalhuur werkgroep',toelichting:'5 avonden × €40',bedrag:200},
+    {id:uid(),post:'Koffie, thee en iets lekkers',toelichting:'3 grote avonden × €60 en 5 werkgroepavonden × €15',bedrag:250},
+    {id:uid(),post:'Communicatie',toelichting:'Flyers voor 130 huishoudens (3 rondes), uitnodigingen en posters',bedrag:100},
+    {id:uid(),post:'Begeleiding bijeenkomsten',toelichting:'Gespreksleider 22 jan en 2e bijeenkomst, 2 × €125',bedrag:250},
+    {id:uid(),post:'Vrijwilligersvergoedingen',toelichting:'3 werkgroepleden + schrijver draaiboek, ca. €100 p.p.',bedrag:300},
+    {id:uid(),post:'Training of oefening',toelichting:'EHBO-workshop of oefening bij stroomuitval',bedrag:500},
+    {id:uid(),post:'Noodfluitjes',toelichting:'2 per huishouden × 130 huishoudens = 260 fluitjes (Prolech ca. €2,49/stuk)',bedrag:650},
+    {id:uid(),post:'Onvoorzien',toelichting:'Ca. 10%',bedrag:300},
+  ];
+
+  D.inkomsten = [
+    {id:uid(),datum:'2027-01-22',bron:'Vfonds (Samen Weerbaar)',bedrag:3720,omschrijving:'Subsidie aangevraagd'},
+    {id:uid(),datum:'2026-12-18',bron:'Dorpsbelangen Zweeloo',bedrag:130,omschrijving:'Zaal 18 december (€100) + flyer (€30)'},
+  ];
+
+  save();
+}
+
+init();
+herlaad();
+</script>
+</body>
+</html>
