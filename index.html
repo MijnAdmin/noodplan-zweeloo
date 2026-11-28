@@ -163,10 +163,22 @@
   }
 
   @media (max-width: 700px) {
-    header { padding: 14px 16px; }
-    .container { padding: 16px 12px 60px; }
+    header { padding: 10px 14px; gap: 8px; }
+    header h1 { font-size: 17px; }
+    header nav { gap: 2px; }
+    header nav button { padding: 4px 8px; font-size: 10px; }
+    .container { padding: 14px 12px 60px; }
     .vrij { grid-template-columns: 1fr; }
     .ov-banner { grid-template-columns: 1fr 1fr; }
+    .ov-getal { font-size: 24px; }
+    .sectie-titel { font-size: 18px; }
+    .sectie-header { flex-direction: column; align-items: flex-start; }
+    .modal { padding: 20px 16px; }
+    table { font-size: 11px; }
+    th, td { padding: 7px 10px; }
+    .tabel-wrap { font-size: 11px; }
+    .kaart { padding: 14px 16px; }
+    .fin-saldo { font-size: 22px; }
   }
 </style>
 </head>
@@ -272,6 +284,7 @@
       <div style="display:flex;gap:8px;flex-wrap:wrap;">
         <select id="taak-filter" onchange="tekenTaken()" style="font-family:'DM Mono',monospace;font-size:11px;padding:5px 8px;border-radius:6px;border:1px solid var(--beige-dark);">
           <option value="open">Openstaand</option>
+          <option value="nog-te-plannen">Nog te plannen</option>
           <option value="alle">Alle taken</option>
           <option value="gedaan">Afgerond</option>
         </select>
@@ -501,6 +514,13 @@
       <div class="vrij">
         <div class="vg"><label>Wie doet het?</label><input type="text" id="taak-wie" placeholder="Naam"></div>
         <div class="vg"><label>Deadline</label><input type="date" id="taak-deadline"></div>
+      </div>
+      <div class="vg"><label>Status</label>
+        <select id="taak-status">
+          <option value="open">Open</option>
+          <option value="nog-te-plannen">Nog te plannen</option>
+          <option value="gedaan">Afgerond</option>
+        </select>
       </div>
       <div class="vg"><label>Deelproject</label><select id="taak-dp"><option value="">— geen —</option></select></div>
       <div class="vg"><label>Notities</label><textarea id="taak-notities" rows="2" placeholder="optioneel"></textarea></div>
@@ -970,26 +990,30 @@ function tekenTaken() {
   const el=document.getElementById('taak-lijst');
   const filter=document.getElementById('taak-filter')?.value||'open';
   let lijst=D.taken.slice();
-  if (filter==='open') lijst=lijst.filter(t=>!t.gedaan);
-  else if (filter==='gedaan') lijst=lijst.filter(t=>t.gedaan);
+  if (filter==='open') lijst=lijst.filter(t=>!t.gedaan&&t.status!=='gedaan'&&t.status!=='nog-te-plannen');
+  else if (filter==='nog-te-plannen') lijst=lijst.filter(t=>t.status==='nog-te-plannen');
+  else if (filter==='gedaan') lijst=lijst.filter(t=>t.gedaan||t.status==='gedaan');
   lijst.sort((a,b)=>{
-    if (a.gedaan!==b.gedaan) return a.gedaan?1:-1;
+    const aDone=a.gedaan||a.status==='gedaan';
+    const bDone=b.gedaan||b.status==='gedaan';
+    if (aDone!==bDone) return aDone?1:-1;
     return (a.deadline||'9999').localeCompare(b.deadline||'9999');
   });
   if (!lijst.length) { el.innerHTML='<div class="leeg">Geen taken gevonden.</div>'; return; }
   el.innerHTML=lijst.map(t=>{
     const dp=D.deelprojecten.find(x=>x.id===t.dpId);
     const vandaag=new Date().toISOString().slice(0,10);
-    const laat=!t.gedaan&&t.deadline&&t.deadline<vandaag;
-    return `<div class="taak-rij ${t.gedaan?'gedaan':''}">
-      <div class="taak-check ${t.gedaan?'gedaan':''}" onclick="toggleTaak('${t.id}')">${t.gedaan?'✓':''}</div>
+    const isDone=t.gedaan||t.status==='gedaan';
+    const laat=!isDone&&t.status!=='nog-te-plannen'&&t.deadline&&t.deadline<vandaag;
+    return `<div class="taak-rij ${isDone?'gedaan':''}">
+      <div class="taak-check ${isDone?'gedaan':''}" onclick="toggleTaak('${t.id}')">${isDone?'✓':''}</div>
       <div class="taak-inhoud">
-        <div class="taak-wat">${esc(t.wat)}</div>
+        <div class="taak-wat">${esc(t.wat)}${t.status==='nog-te-plannen'?' <span style="font-size:10px;color:var(--goud);font-weight:400;">📋 nog te plannen</span>':''}</div>
         <div class="taak-meta">
           ${t.wie?`<span>👤 ${esc(t.wie)}</span> `:''}
           ${t.deadline?`<span style="${laat?'color:var(--rood);font-weight:500;':''}">📅 ${fmt(t.deadline)}</span> `:''}
           ${dp?`<span>📁 ${esc(dp.naam)}</span>`:''}
-          ${t.gedaan&&t.gedaanOp?`<span style="color:var(--groen);"> ✓ ${fmt(t.gedaanOp)}</span>`:''}
+          ${isDone&&t.gedaanOp?`<span style="color:var(--groen);"> ✓ ${fmt(t.gedaanOp)}</span>`:''}
         </div>
         ${t.notities?`<div style="font-size:11px;color:var(--grijs);margin-top:2px;">${esc(t.notities)}</div>`:''}
       </div>
@@ -1014,12 +1038,14 @@ function openTaakModal(id) {
     document.getElementById('taak-wat').value=t.wat||'';
     document.getElementById('taak-wie').value=t.wie||'';
     document.getElementById('taak-deadline').value=t.deadline||'';
+    document.getElementById('taak-status').value=t.gedaan?'gedaan':(t.status||'open');
     document.getElementById('taak-dp').value=t.dpId||'';
     document.getElementById('taak-notities').value=t.notities||'';
     document.getElementById('taak-verw-btn').style.display='inline-flex';
   } else {
     document.getElementById('m-taak-titel').textContent='Taak toevoegen';
     ['taak-wat','taak-wie','taak-deadline','taak-notities'].forEach(i=>document.getElementById(i).value='');
+    document.getElementById('taak-status').value='open';
     document.getElementById('taak-dp').value='';
     document.getElementById('taak-verw-btn').style.display='none';
   }
@@ -1029,9 +1055,10 @@ function openTaakModal(id) {
 function slaTaakOp() {
   const wat=document.getElementById('taak-wat').value.trim();
   if (!wat) { alert('Geef een omschrijving.'); return; }
-  const data={wat,wie:document.getElementById('taak-wie').value.trim(),deadline:document.getElementById('taak-deadline').value,dpId:document.getElementById('taak-dp').value,notities:document.getElementById('taak-notities').value.trim()};
+  const status=document.getElementById('taak-status').value;
+  const data={wat,wie:document.getElementById('taak-wie').value.trim(),deadline:document.getElementById('taak-deadline').value,status,dpId:document.getElementById('taak-dp').value,notities:document.getElementById('taak-notities').value.trim(),gedaan:status==='gedaan',gedaanOp:status==='gedaan'?(new Date().toISOString().slice(0,10)):null};
   if (bewTaak) { const i=D.taken.findIndex(x=>x.id===bewTaak); if(i>-1) Object.assign(D.taken[i],data); }
-  else D.taken.push(Object.assign({id:uid(),gedaan:false,gedaanOp:null},data));
+  else D.taken.push(Object.assign({id:uid()},data));
   save(); sluitModal('m-taak'); notif('Taak opgeslagen ✓'); tekenTaken();
 }
 
