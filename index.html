@@ -196,6 +196,7 @@
     <button onclick="toonTab('vergaderingen')">Vergaderingen</button>
     <button onclick="toonTab('communicatie')">Communicatie</button>
     <button onclick="toonTab('financien')">Financiën</button>
+    <button onclick="toonTab('documenten')">Documenten</button>
     <button onclick="toonTab('instellingen')">⚙</button>
   </nav>
 </header>
@@ -217,7 +218,17 @@
       <div class="kaart"><h3>Openstaande taken</h3><div id="ov-taken"></div></div>
       <div class="kaart"><h3>Deelprojecten</h3><div id="ov-deelprojecten"></div></div>
       <div class="kaart"><h3>Budget</h3><div id="ov-budget"></div></div>
+      <div class="kaart" style="grid-column:1/-1"><h3>Documenten & links</h3><div id="ov-documenten"></div></div>
     </div>
+  </div>
+
+  <!-- DOCUMENTEN -->
+  <div class="tab-content" id="tab-documenten">
+    <div class="sectie-header">
+      <div class="sectie-titel">Documenten & links</div>
+      <button class="btn btn-p" onclick="openDocModal()">+ Document</button>
+    </div>
+    <div id="doc-lijst"></div>
   </div>
 
   <!-- TIJDLIJN -->
@@ -660,6 +671,38 @@
   </div>
 </div>
 
+<!-- Document modal -->
+<div class="modal-overlay" id="m-document">
+  <div class="modal">
+    <h2 id="m-doc-titel">Document toevoegen</h2>
+    <div class="vg-rij">
+      <div class="vg"><label>Naam</label><input type="text" id="doc-naam" placeholder="bijv. Draaiboek concept"></div>
+      <div class="vg"><label>Type</label>
+        <select id="doc-type">
+          <option value="gdoc">Google Doc</option>
+          <option value="gsheet">Google Sheet</option>
+          <option value="gdrive">Google Drive map</option>
+          <option value="gslides">Google Slides</option>
+          <option value="link">Andere link</option>
+        </select>
+      </div>
+      <div class="vg"><label>URL</label><input type="url" id="doc-url" placeholder="https://docs.google.com/..."></div>
+      <div class="vg"><label>Toelichting</label><input type="text" id="doc-toelichting" placeholder="optioneel"></div>
+      <div class="vg"><label>Vastzetten op Overzicht?</label>
+        <select id="doc-vast">
+          <option value="ja">Ja, toon op Overzicht</option>
+          <option value="nee">Nee</option>
+        </select>
+      </div>
+    </div>
+    <div class="m-act">
+      <button class="btn btn-g btn-k" id="doc-verw-btn" onclick="verwijderDoc()" style="margin-right:auto;display:none;">🗑</button>
+      <button class="btn btn-s" onclick="sluitModal('m-document')">Annuleren</button>
+      <button class="btn btn-p" onclick="slaDocOp()">Opslaan</button>
+    </div>
+  </div>
+</div>
+
 <div class="notif" id="notif"></div>
 
 <script>
@@ -676,7 +719,8 @@ function defaultData() {
     communicatie: [],
     begroting: [],
     uitgaven: [],
-    inkomsten: []
+    inkomsten: [],
+    documenten: []
   };
 }
 
@@ -704,7 +748,7 @@ function toonTab(naam) {
   document.querySelectorAll('.tab-content').forEach(t=>t.classList.remove('actief'));
   document.querySelectorAll('header nav button').forEach(b=>b.classList.remove('actief'));
   document.getElementById('tab-'+naam).classList.add('actief');
-  const idx=['overzicht','tijdlijn','deelprojecten','deelnemers','taken','vergaderingen','communicatie','financien','instellingen'].indexOf(naam);
+  const idx=['overzicht','documenten','tijdlijn','deelprojecten','deelnemers','taken','vergaderingen','communicatie','financien','instellingen'].indexOf(naam);
   document.querySelectorAll('header nav button')[idx]?.classList.add('actief');
   if (naam==='overzicht') tekenOverzicht();
   if (naam==='tijdlijn') tekenTijdlijn();
@@ -712,6 +756,7 @@ function toonTab(naam) {
   if (naam==='deelnemers') { vulDpSelects(); tekenDeelnemers(); }
   if (naam==='taken') { vulDpSelects(); tekenTaken(); }
   if (naam==='vergaderingen') { vulDpSelects(); tekenVergaderingen(); }
+  if (naam==='documenten') tekenDocumenten();
   if (naam==='communicatie') tekenCommunicatie();
   if (naam==='financien') tekenFinancien();
   if (naam==='instellingen') laadInstellingen();
@@ -800,6 +845,8 @@ function tekenOverzicht() {
 
   // Budget
   const totBegroot = D.begroting.reduce((s,b)=>s+(parseFloat(b.bedrag)||0),0);
+  tekenOvDocumenten();
+
   document.getElementById('ov-budget').innerHTML = `
     <div style="display:flex;justify-content:space-between;padding:4px 0;font-size:12px;border-bottom:1px solid var(--beige-dark);"><span>Begroot</span><span>${eur(totBegroot)}</span></div>
     <div style="display:flex;justify-content:space-between;padding:4px 0;font-size:12px;border-bottom:1px solid var(--beige-dark);"><span>Inkomsten</span><span style="color:var(--groen);">${eur(totInk)}</span></div>
@@ -1451,6 +1498,81 @@ function verwijderAlles() {
   if (!confirm('Zeker weten? Dit kan niet ongedaan worden gemaakt.')) return;
   localStorage.removeItem(KEY);
   D=defaultData(); herlaad(); notif('Data gewist');
+}
+
+// ════════════════════════════════
+// DOCUMENTEN
+// ════════════════════════════════
+let bewDoc = null;
+const docTypeLabel = {gdoc:'Google Doc', gsheet:'Google Sheet', gdrive:'Google Drive map', gslides:'Google Slides', link:'Link'};
+const docTypeIcon  = {gdoc:'📄', gsheet:'📊', gdrive:'📁', gslides:'📑', link:'🔗'};
+
+function tekenDocumenten() {
+  const el = document.getElementById('doc-lijst');
+  if (!D.documenten.length) { el.innerHTML='<div class="leeg">Nog geen documenten. Voeg een Google Doc, Sheet of andere link toe.</div>'; return; }
+  el.innerHTML = D.documenten.map(d=>`
+    <div class="comm-item" style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;">
+      <span style="font-size:22px;">${docTypeIcon[d.type]||'🔗'}</span>
+      <div style="flex:1;min-width:0;">
+        <div style="font-weight:500;font-size:13px;">${esc(d.naam)}</div>
+        ${d.toelichting?`<div style="font-size:11.5px;color:var(--grijs);">${esc(d.toelichting)}</div>`:''}
+        <div style="font-size:10.5px;color:var(--grijs);margin-top:2px;">${docTypeLabel[d.type]||d.type}${d.vast==='ja'?' · op Overzicht':''}</div>
+      </div>
+      <a href="${esc(d.url)}" target="_blank" rel="noopener" class="btn btn-p btn-k">Openen ↗</a>
+      <button class="btn btn-s btn-k" onclick="openDocModal('${d.id}')">✏</button>
+    </div>`).join('');
+}
+
+function tekenOvDocumenten() {
+  const el = document.getElementById('ov-documenten');
+  const vast = D.documenten.filter(d=>d.vast==='ja');
+  if (!vast.length) { el.innerHTML='<span style="color:var(--grijs);font-size:12px;">Nog geen documenten vastgezet. Ga naar Documenten om links toe te voegen.</span>'; return; }
+  el.innerHTML = vast.map(d=>`
+    <div style="display:flex;align-items:center;gap:10px;padding:5px 0;border-bottom:1px solid var(--beige-dark);">
+      <span>${docTypeIcon[d.type]||'🔗'}</span>
+      <span style="flex:1;font-size:12.5px;font-weight:500;">${esc(d.naam)}</span>
+      <a href="${esc(d.url)}" target="_blank" rel="noopener" class="btn btn-p btn-k" style="padding:4px 10px;">Openen ↗</a>
+    </div>`).join('');
+}
+
+function openDocModal(id) {
+  bewDoc = id||null;
+  if (id) {
+    const d = D.documenten.find(x=>x.id===id); if(!d) return;
+    document.getElementById('m-doc-titel').textContent='Document bewerken';
+    document.getElementById('doc-naam').value=d.naam||'';
+    document.getElementById('doc-type').value=d.type||'gdoc';
+    document.getElementById('doc-url').value=d.url||'';
+    document.getElementById('doc-toelichting').value=d.toelichting||'';
+    document.getElementById('doc-vast').value=d.vast||'nee';
+    document.getElementById('doc-verw-btn').style.display='inline-flex';
+  } else {
+    document.getElementById('m-doc-titel').textContent='Document toevoegen';
+    ['doc-naam','doc-url','doc-toelichting'].forEach(i=>document.getElementById(i).value='');
+    document.getElementById('doc-type').value='gdoc';
+    document.getElementById('doc-vast').value='ja';
+    document.getElementById('doc-verw-btn').style.display='none';
+  }
+  document.getElementById('m-document').classList.add('open');
+}
+
+function slaDocOp() {
+  const naam = document.getElementById('doc-naam').value.trim();
+  const url  = document.getElementById('doc-url').value.trim();
+  if (!naam) { alert('Geef een naam.'); return; }
+  if (!url)  { alert('Geef een URL.'); return; }
+  const data = {naam, type:document.getElementById('doc-type').value, url, toelichting:document.getElementById('doc-toelichting').value.trim(), vast:document.getElementById('doc-vast').value};
+  if (bewDoc) { const i=D.documenten.findIndex(x=>x.id===bewDoc); if(i>-1) Object.assign(D.documenten[i],data); }
+  else D.documenten.push(Object.assign({id:uid()},data));
+  save(); sluitModal('m-document'); notif('Document opgeslagen ✓');
+  tekenDocumenten(); tekenOvDocumenten();
+}
+
+function verwijderDoc() {
+  if(!bewDoc||!confirm('Verwijderen?')) return;
+  D.documenten = D.documenten.filter(x=>x.id!==bewDoc);
+  save(); sluitModal('m-document'); notif('Verwijderd');
+  tekenDocumenten(); tekenOvDocumenten();
 }
 
 // ════════════════════════════════
