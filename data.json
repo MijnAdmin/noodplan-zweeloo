@@ -14,7 +14,7 @@
       "titel": "Voorlichtingsavond",
       "datum": "2026-12-18",
       "status": "gepland",
-      "omschrijving": "Eerste kennismaking. Flyer verspreiden, brandweer uitnodigen. Betaald door Dorpsbelangen."
+      "omschrijving": "Eerste kennismaking. Vaststellen noodsituaties, eerste brainstorm en inventariseren wie meewerkt. \nBetaald door Dorpsbelangen."
     },
     {
       "id": "mwz4e10ophf",
@@ -50,6 +50,13 @@
       "datum": "2027-04-16",
       "status": "gepland",
       "omschrijving": "Uitreiking op jaarvergadering Dorpsbelangen. A5-mapje per huishouden (130), noodfluitjes."
+    },
+    {
+      "id": "mx04hodiat6",
+      "titel": "Aanvraag subsidie VFonds goedgekeurd",
+      "datum": "2026-11-26",
+      "status": "afgerond",
+      "omschrijving": ""
     }
   ],
   "deelprojecten": [
@@ -116,9 +123,9 @@
     },
     {
       "id": "mwz4e10ozps",
-      "wat": "Brandweer uitnodigen voor voorlichtingsavond",
+      "wat": "Brandweer uitnodigen voor tweede avond",
       "wie": "Nathalie",
-      "deadline": "2026-12-05",
+      "deadline": "2027-01-09",
       "dpId": "",
       "notities": "",
       "gedaan": false,
@@ -133,16 +140,6 @@
       "notities": "",
       "gedaan": true,
       "gedaanOp": "2026-11-27"
-    },
-    {
-      "id": "mwz4e10oixk",
-      "wat": "Gespreksleider regelen voor startbijeenkomst",
-      "wie": "",
-      "deadline": "2027-01-10",
-      "dpId": "",
-      "notities": "Budget: 2 × €125",
-      "gedaan": false,
-      "gedaanOp": null
     },
     {
       "id": "mwz4e10om7c",
@@ -175,8 +172,46 @@
       "gedaanOp": "2026-11-27"
     }
   ],
-  "vergaderingen": [],
-  "communicatie": [],
+  "vergaderingen": [
+    {
+      "id": "mx04dd9yqig",
+      "datum": "2026-11-10",
+      "type": "coordinatie",
+      "locatie": "Wandeling",
+      "dpId": "",
+      "agenda": "Oprichting project Noodplan Zweeloo",
+      "notulen": "",
+      "aanwezig": "Raymond, Nathalie"
+    },
+    {
+      "id": "mx04p0tmzsp",
+      "datum": "2026-12-03",
+      "type": "coordinatie",
+      "locatie": "Nathalie",
+      "dpId": "",
+      "agenda": "Voorbereiden bijeenkomst 18 december",
+      "notulen": "",
+      "aanwezig": "Raymond, Nathalie"
+    }
+  ],
+  "communicatie": [
+    {
+      "id": "mx04fgn6z3g",
+      "datum": "2026-11-20",
+      "kanaal": "oek",
+      "onderwerp": "Uitnodiging startbijeenkomst 18 december",
+      "status": "verzonden",
+      "inhoud": "Wat als Zweeloo even op zichzelf is aangewezen? Denk mee op 18 december\nStel je voor: een lange stroomuitval, een zware storm of een cyberaanval, waardoor je even geen internet, pin of winkel hebt. Het is niet waarschijnlijk dat het gebeurt, maar wel verstandig om erover na te denken.\nIn Zweeloo hebben we iets wat veel dorpen kwijt zijn: we kennen elkaar. Daar willen we op bouwen, met het hele dorp.\n\nDaarom nodigen we je uit voor een eerste bijeenkomst om samen een Noodplan Zweeloo te maken. De vraag is simpel: hoe zorgen wij ervoor dat ons dorp ook in een noodsituatie goed blijft draaien, en dat niemand tussen wal en schip valt?\n\nHoe we dat doen, weten we nog niet. Dat bedenken we graag samen met jou. Wat heb jij, wat kun jij, en wat zie jij wat wij over het hoofd zien? Alle ideeën, zorgen en vragen zijn welkom, van jong tot oud. Niemand hoeft expert te zijn.\nDorpsbelangen Zweeloo steunt dit initiatief. Op 16 april 2027 presenteren we het resultaat tijdens de jaarvergadering van Dorpsbelangen.\n\n📅 Wanneer: vrijdag 18 december, 19.30 tot 21.30 uur\n📍 Waar: De Spil in Zweeloo\n☕ Koffie en thee staan klaar. \n\nAanmelden is handig voor ons, zodat we weten hoeveel koffie en thee we moeten zetten, maar het hoeft niet. Je bent ook welkom zonder aanmelding. Je kunt je aanmelden of laten weten dat je wel wilt meedenken maar niet kunt komen, via noodplanzweeloo@gmail.com .\n\nSweel voor Elkaar!\n\nNamens de initiatiefgroep, Raymond en Nathalie"
+    },
+    {
+      "id": "mx05otzi57c",
+      "datum": "2026-12-09",
+      "kanaal": "oek",
+      "onderwerp": "Flyer in de OEK",
+      "status": "gepland",
+      "inhoud": ""
+    }
+  ],
   "begroting": [
     {
       "id": "mwz4e10ompo",
