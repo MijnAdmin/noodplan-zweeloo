@@ -290,5 +290,15 @@
       "bedrag": 130,
       "omschrijving": "Zaal 18 december (€100) + flyer (€30)"
     }
+  ],
+  "documenten": [
+    {
+      "id": "mx0mfmsoru7",
+      "naam": "Google drive Noodplan Zweeloo",
+      "type": "gdoc",
+      "url": "https://drive.google.com/drive/u/0/home",
+      "toelichting": "",
+      "vast": "ja"
+    }
   ]
 }
