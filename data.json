@@ -109,7 +109,53 @@
       "notities": "Wat heb ik thuis nodig de eerste 72 uur?"
     }
   ],
-  "deelnemers": [],
+  "deelnemers": [
+    {
+      "id": "mx8pcxqyocu",
+      "naam": "Willy-Anne van Stiphout",
+      "telefoon": "",
+      "email": "",
+      "rol": "werkgroep",
+      "dpId": "",
+      "notities": ""
+    },
+    {
+      "id": "mx8pd66x0df",
+      "naam": "Jos Govaers",
+      "telefoon": "",
+      "email": "",
+      "rol": "werkgroep",
+      "dpId": "",
+      "notities": ""
+    },
+    {
+      "id": "mx8pdctmwmi",
+      "naam": "Cindy de Boer",
+      "telefoon": "",
+      "email": "",
+      "rol": "werkgroep",
+      "dpId": "",
+      "notities": ""
+    },
+    {
+      "id": "mx8pdiix262",
+      "naam": "Sjoerd Slagter",
+      "telefoon": "",
+      "email": "",
+      "rol": "werkgroep",
+      "dpId": "",
+      "notities": ""
+    },
+    {
+      "id": "mx8pf6uezwx",
+      "naam": "Nanda Rammmers",
+      "telefoon": "",
+      "email": "",
+      "rol": "werkgroep",
+      "dpId": "",
+      "notities": "Veel ervaring met dit soort plannen in New Zealand"
+    }
+  ],
   "taken": [
     {
       "id": "mwz4e10o4cq",
